@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4"><title>Pet shop | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"><script defer src="data/pets.js"></script><script defer src="assets/js/data.js"></script><script defer src="assets/js/app.js"></script>
+</head>
+<body data-page="shop">
+  <div id="site-header"></div>
+  <main class="page-main shop-main">
+    <section class="page-heading"><p class="eyebrow">A LITTLE SOMETHING FOR YOUR BEST FRIEND</p><h1>The PawHome shop.</h1><p class="section-subtitle">Thoughtful essentials for every little life.</p></section>
+    <div class="shop-toolbar"><div class="category-list" role="group" aria-label="Filter products"><button class="category-chip active" type="button" data-product-category="All">Everything</button><button class="category-chip" type="button" data-product-category="Food">Food</button><button class="category-chip" type="button" data-product-category="Toys">Toys</button><button class="category-chip" type="button" data-product-category="Grooming">Grooming</button><button class="category-chip" type="button" data-product-category="Beds">Beds</button><button class="category-chip" type="button" data-product-category="Accessories">Accessories</button></div><button id="open-cart" class="button button-outline cart-open" type="button">Your cart <span class="cart-count" id="cart-count">0</span></button></div>
+    <div class="product-grid" id="product-grid"></div>
+    <section class="orders-panel panel"><p class="eyebrow">YOUR PAWHOME ORDERS</p><h2>Recent checkouts</h2><div id="order-list"></div></section>
+  </main>
+  <div class="drawer-backdrop hidden" id="cart-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-heading"><div><p class="eyebrow">PAWHOME SHOP</p><h2>Your cart</h2></div><button type="button" class="icon-button" id="close-cart" aria-label="Close cart">×</button></div><div id="cart-items" class="cart-items"></div><div class="cart-checkout"><div><span>Subtotal</span><strong id="cart-subtotal">$0.00</strong></div><button type="button" class="button button-dark button-full" id="checkout-button">Place demo order</button><p>Demo checkout only. No payment will be collected.</p></div></aside>
+  <div id="site-footer"></div>
+</body>
+</html>

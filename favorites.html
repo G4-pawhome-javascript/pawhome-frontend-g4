@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4"><title>Your favorite pets | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"><script defer src="data/pets.js"></script><script defer src="assets/js/app.js"></script>
+</head>
+<body data-page="favorites">
+  <div id="site-header"></div>
+  <main class="page-main">
+    <section class="page-heading"><p class="eyebrow">THE ONES YOU LOVE</p><div class="heading-with-action"><div><h1>Your heart’s list.</h1><p class="section-subtitle">All the little faces that made you stop and smile.</p></div><button id="clear-favorites" class="button button-outline clear-button hidden" type="button">Clear all</button></div></section>
+    <div id="favorites-grid" class="pet-grid"></div>
+    <div id="favorites-empty" class="empty-state hidden"><span>♡</span><h3>Your list is waiting to be loved.</h3><p>Save a pet that catches your eye and you’ll find them here.</p><a class="button button-dark" href="index.html#pets">Meet the pets <span>→</span></a></div>
+    <div id="favorites-guest" class="empty-state hidden"><span>🐾</span><h3>Keep your favorites close.</h3><p><a href="login.html">Log in</a> or <a href="register.html">create an account</a> to save your favorite friends.</p><a class="button button-dark" href="index.html">Explore pets <span>→</span></a></div>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>

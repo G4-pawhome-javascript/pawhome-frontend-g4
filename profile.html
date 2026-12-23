@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4"><title>Your profile | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"><script defer src="data/pets.js"></script><script defer src="assets/js/app.js"></script>
+</head>
+<body data-page="profile">
+  <div id="site-header"></div>
+  <main class="page-main"><section class="page-heading"><p class="eyebrow">YOUR PAWHOME STORY</p><h1 id="profile-title">My profile.</h1><p class="section-subtitle" id="profile-email"></p></section>
+    <section class="profile-section"><div class="panel-heading"><div><p class="eyebrow">LITTLE PAWS, BIG LOVE</p><h2>Pets in your care</h2></div></div><div id="adopted-grid" class="pet-grid"></div><div id="adopted-empty" class="empty-state hidden"><span>♡</span><h3>Your adoption story starts here.</h3><p>When you adopt a pet, you can follow their journey right here.</p><a href="index.html#pets" class="button button-dark">Meet the pets <span>→</span></a></div></section>
+    <section class="profile-section"><div class="panel-heading"><div><p class="eyebrow">EVERY CHAPTER MATTERS</p><h2>Adoption history</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Pet</th><th>Adopted</th><th>Status</th><th>Return details</th></tr></thead><tbody id="adoption-history"></tbody></table></div></section>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>
