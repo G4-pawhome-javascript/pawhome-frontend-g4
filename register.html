@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4"><title>Create an account | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"><script defer src="data/pets.js"></script><script defer src="assets/js/app.js"></script>
+</head>
+<body data-page="register">
+  <div id="site-header"></div>
+  <main class="auth-main"><section class="auth-card">
+    <a class="auth-back" href="index.html">← Back to PawHome</a>
+    <div class="auth-mark">♡</div><p class="eyebrow">GOOD TO HAVE YOU HERE</p><h1>Make yourself at home.</h1><p class="auth-intro">Save your favorites and find your perfect match.</p>
+    <form id="register-form" novalidate>
+      <label class="form-field">Your name<input type="text" name="name" autocomplete="name" placeholder="What should we call you?" required></label>
+      <label class="form-field">Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label class="form-field">I’m joining as<select name="role"><option value="User">User — looking for a pet or helpful resources</option><option value="Admin/Owner">Admin/Owner — managing pet listings</option></select></label>
+      <div class="form-columns"><label class="form-field">Password<input type="password" name="password" autocomplete="new-password" placeholder="At least 6 characters" required></label><label class="form-field">Confirm password<input type="password" name="confirmPassword" autocomplete="new-password" placeholder="Type it again" required></label></div>
+      <p class="form-message" id="register-message" role="alert"></p>
+      <button class="button button-dark button-full" type="submit">Create account <span>→</span></button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+  </section><aside class="auth-aside"><img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=900&q=85" alt="A dog enjoying a walk outside"><div><p>“A little more love<br>for both of us.”</p><span>Start your next chapter together.</span></div></aside></main>
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4"><title>Welcome back | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"><script defer src="data/pets.js"></script><script defer src="assets/js/app.js"></script>
+</head>
+<body data-page="login">
+  <div id="site-header"></div>
+  <main class="auth-main"><section class="auth-card">
+    <a class="auth-back" href="index.html">← Back to PawHome</a>
+    <div class="auth-mark">♡</div><p class="eyebrow">YOUR PAWHOME ACCOUNT</p><h1>Welcome back.</h1><p class="auth-intro">Your favorite faces missed you.</p>
+    <form id="login-form" novalidate>
+      <label class="form-field">Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label class="form-field">Password<input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+      <p class="form-message" id="login-message" role="alert"></p>
+      <button class="button button-dark button-full" type="submit">Log in <span>→</span></button>
+    </form>
+    <div class="demo-hint"><strong>Try the demo</strong><span>Admin: admin@pawhome.demo</span><span>User: user@pawhome.demo</span><span>Password for both: PawHome123!</span></div>
+    <p class="auth-switch">New to PawHome? <a href="register.html">Create an account</a></p>
+  </section><aside class="auth-aside"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85" alt="A curious cat looking at you"><div><p>“Home is wherever<br>my person is.”</p><span>There’s a friend waiting for you.</span></div></aside></main>
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <title>Find your new best friend | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="data/pets.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body data-page="home">
+  <div id="site-header"></div>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> A little love goes a long way</p>
+        <h1>Meet the one who’s<br><span>been waiting for you.</span></h1>
+        <p class="hero-description">Good things happen when you make room for a pet. Meet your new best friend and give them a place to call home.</p>
+        <a class="button button-dark hero-button" href="#pets">Meet the pets <span aria-hidden="true">↓</span></a>
+        <div class="hero-proof"><div class="proof-avatars"><img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=80&q=75" alt=""><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=80&q=75" alt=""><img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=80&q=75" alt=""></div><span><strong>2,400+</strong> happy tails and counting</span></div>
+      </div>
+      <div class="hero-art" aria-label="A happy adopted dog">
+        <div class="hero-image-wrap"><img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1000&q=85" alt="A happy dog ready to meet you"></div>
+        <div class="hero-note"><span class="note-icon">♡</span><span><strong>Find your kind of love</strong><small>They’re closer than you think</small></span></div>
+        <div class="hero-sparkle sparkle-one">✳</div><div class="hero-sparkle sparkle-two">✦</div>
+      </div>
+    </section>
+
+    <section class="pets-section" id="pets">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR NEW BEST FRIEND IS HERE</p><h2>All paws, all personalities.</h2><p class="section-subtitle">Take a look around. Someone special might just catch your eye.</p></div>
+        <div class="feed-count" id="result-count"></div>
+      </div>
+      <div class="filter-row">
+        <div class="category-list" role="group" aria-label="Filter pets by species">
+          <button class="category-chip active" type="button" data-category="All" aria-pressed="true"><span>✿</span> All friends</button>
+          <button class="category-chip" type="button" data-category="Dogs" aria-pressed="false"><span>🐕</span> Dogs <small>ឆ្កែ</small></button>
+          <button class="category-chip" type="button" data-category="Cats" aria-pressed="false"><span>🐈</span> Cats <small>ឆ្មា</small></button>
+          <button class="category-chip" type="button" data-category="Rabbits" aria-pressed="false"><span>🐇</span> Rabbits <small>ទន្សាយ</small></button>
+          <button class="category-chip" type="button" data-category="Birds" aria-pressed="false"><span>🕊</span> Birds <small>បក្សី</small></button>
+          <button class="category-chip" type="button" data-category="Others" aria-pressed="false"><span>🐾</span> Other</button>
+        </div>
+      </div>
+      <div class="pet-grid" id="pet-grid" aria-live="polite"></div>
+      <div class="empty-state hidden" id="empty-state"><span>🐾</span><h3>No new friends found</h3><p>Try a different search or pick another category.</p><button class="button button-outline" id="reset-filters" type="button">Clear filters</button></div>
+    </section>
+    <section class="kindness-banner"><div class="banner-flower">✳</div><div><p class="eyebrow">A HOME CHANGES EVERYTHING</p><h2>Every pet deserves a<br>soft place to land.</h2></div><a class="button button-light" href="#pets">Find your match <span>↗</span></a></section>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>
