@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8f4">
-  <title>Find your new best friend | PawHome</title>
+  <meta name="theme-color" content="#F7F3E9">
+  <title>PawHome | Every Paw Deserves a Loving Home</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <script defer src="data/pets.js"></script>
-  <script defer src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
 </head>
 <body data-page="home">
   <div id="site-header"></div>
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> A little love goes a long way</p>
-        <h1>Meet the one who’s<br><span>been waiting for you.</span></h1>
-        <p class="hero-description">Good things happen when you make room for a pet. Meet your new best friend and give them a place to call home.</p>
-        <a class="button button-dark hero-button" href="#pets">Meet the pets <span aria-hidden="true">↓</span></a>
-        <div class="hero-proof"><div class="proof-avatars"><img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=80&q=75" alt=""><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=80&q=75" alt=""><img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=80&q=75" alt=""></div><span><strong>2,400+</strong> happy tails and counting</span></div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Every paw deserves a loving home</p>
+        <h1>Find Your New<br><span>Best Friend.</span></h1>
+        <p class="hero-description">Meet adoptable pets, learn what responsible care looks like, and find thoughtful essentials for every new beginning.</p>
+        <div class="hero-actions">
+          <a class="button button-dark hero-button" href="#pets">Adopt a Pet <span aria-hidden="true">→</span></a>
+          <a class="button button-outline hero-button" href="shop.html">Explore Pet Shop <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="hero-proof">Adoption-first <span aria-hidden="true">·</span> Care for every chapter</p>
       </div>
       <div class="hero-art" aria-label="A happy adopted dog">
         <div class="hero-image-wrap"><img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1000&q=85" alt="A happy dog ready to meet you"></div>
@@ -32,7 +34,7 @@
 
     <section class="pets-section" id="pets">
       <div class="section-heading">
-        <div><p class="eyebrow">YOUR NEW BEST FRIEND IS HERE</p><h2>All paws, all personalities.</h2><p class="section-subtitle">Take a look around. Someone special might just catch your eye.</p></div>
+        <div><p class="eyebrow">FEATURED ADOPTABLE PETS</p><h2>All paws, all personalities.</h2><p class="section-subtitle">Take a look around. Someone special might just catch your eye.</p></div>
         <div class="feed-count" id="result-count"></div>
       </div>
       <div class="filter-row">
@@ -47,6 +49,43 @@
       </div>
       <div class="pet-grid" id="pet-grid" aria-live="polite"></div>
       <div class="empty-state hidden" id="empty-state"><span>🐾</span><h3>No new friends found</h3><p>Try a different search or pick another category.</p><button class="button button-outline" id="reset-filters" type="button">Clear filters</button></div>
+    </section>
+    <section class="home-section adoption-steps" aria-labelledby="adoption-steps-title">
+      <div class="home-section-heading"><p class="eyebrow">A THOUGHTFUL FIRST STEP</p><h2 id="adoption-steps-title">How adoption works</h2><p>We make it easier to begin a lifelong friendship with care and confidence.</p></div>
+      <div class="step-grid">
+        <article class="step-card"><span class="step-number">01</span><h3>Find your match</h3><p>Browse pet profiles and learn about each companion’s personality, needs, and story.</p></article>
+        <article class="step-card"><span class="step-number">02</span><h3>Get to know them</h3><p>Ask questions and make time to understand whether your home is the right fit.</p></article>
+        <article class="step-card"><span class="step-number">03</span><h3>Welcome them home</h3><p>Prepare for a gentle transition and a lifetime of responsible, loving care.</p></article>
+      </div>
+    </section>
+    <section class="home-section about-section" id="about" aria-labelledby="about-title">
+      <div class="about-copy"><p class="eyebrow">WHY PAWHOME</p><h2 id="about-title">A kinder path to a forever home.</h2><p>Every PawHome journey starts with the belief that pets deserve safe, loving homes and people deserve support as they care for them.</p><a class="text-link" href="#pets">Meet the pets <span aria-hidden="true">→</span></a></div>
+      <div class="why-grid">
+        <article><span aria-hidden="true">♡</span><h3>Adoption comes first</h3><p>We put meaningful connections between pets and adopters at the heart of the experience.</p></article>
+        <article><span aria-hidden="true">✿</span><h3>Care beyond adoption</h3><p>Practical guides and thoughtful essentials support every chapter of life together.</p></article>
+      </div>
+    </section>
+    <section class="home-section shop-preview" aria-labelledby="shop-preview-title">
+      <div class="home-section-heading"><p class="eyebrow">LITTLE THINGS THAT HELP</p><h2 id="shop-preview-title">Ready for their next chapter?</h2><p>Explore everyday essentials selected with your pet’s comfort in mind.</p></div>
+      <div class="shop-category-grid">
+        <a class="shop-category-card" href="shop.html"><img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=600&q=82" alt="" loading="lazy"><span>Food & treats</span><span aria-hidden="true">↗</span></a>
+        <a class="shop-category-card" href="shop.html"><img src="https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=600&q=82" alt="" loading="lazy"><span>Toys & play</span><span aria-hidden="true">↗</span></a>
+        <a class="shop-category-card" href="shop.html"><img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=600&q=82" alt="" loading="lazy"><span>Grooming</span><span aria-hidden="true">↗</span></a>
+        <a class="shop-category-card" href="shop.html"><img src="https://images.unsplash.com/photo-1541599540903-216a46ca1dc0?auto=format&fit=crop&w=600&q=82" alt="" loading="lazy"><span>Cozy comforts</span><span aria-hidden="true">↗</span></a>
+      </div>
+      <a class="button button-dark" href="shop.html">Explore Pet Shop <span aria-hidden="true">→</span></a>
+    </section>
+    <section class="care-preview">
+      <div><p class="eyebrow">HERE FOR EVERY PAW</p><h2>Good care grows with your friendship.</h2><p>Explore helpful guides, wellness resources, and clearly labeled sample hospital listings. No real partnerships are claimed.</p></div>
+      <div class="care-preview-actions"><a class="button button-light" href="pet-care.html">Explore Pet Care <span aria-hidden="true">↗</span></a><a class="text-link" href="pet-care.html#clinics">View sample hospital listings <span aria-hidden="true">→</span></a></div>
+    </section>
+    <section class="home-section testimonials" aria-labelledby="testimonials-title">
+      <div class="home-section-heading"><p class="eyebrow">KIND WORDS</p><h2 id="testimonials-title">Stories that start with a paw.</h2><p>Illustrative demo testimonials for this project prototype.</p></div>
+      <div class="testimonial-grid">
+        <figure><blockquote>“We took our time finding the right fit, and now our quiet evenings have a very happy new routine.”</blockquote><figcaption>— PawHome adopter · Demo testimonial</figcaption></figure>
+        <figure><blockquote>“The care tips helped us prepare and made those first days together feel a little less daunting.”</blockquote><figcaption>— PawHome adopter · Demo testimonial</figcaption></figure>
+        <figure><blockquote>“We found a companion whose personality feels like they were always meant to be part of our family.”</blockquote><figcaption>— PawHome adopter · Demo testimonial</figcaption></figure>
+      </div>
     </section>
     <section class="kindness-banner"><div class="banner-flower">✳</div><div><p class="eyebrow">A HOME CHANGES EVERYTHING</p><h2>Every pet deserves a<br>soft place to land.</h2></div><a class="button button-light" href="#pets">Find your match <span>↗</span></a></section>
   </main>

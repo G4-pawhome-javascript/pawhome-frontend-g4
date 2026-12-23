@@ -1,7 +1,4 @@
-(function () {
-  "use strict";
-
-  window.PAWHOME_DATA = {
+export const DATA = {
     products: [
       { id: "salmon-bites", name: "Salmon & oat bites", category: "Food", price: 12.5, description: "Wholesome, oven-baked treats for happy training days.", image: "photo-1582798358481-d199fb7347bb" },
       { id: "daily-kibble", name: "Everyday dog food", category: "Food", price: 28, description: "Balanced chicken and brown rice recipe for adult dogs.", image: "photo-1589924691995-400dc9ecc119" },
@@ -30,5 +27,4 @@
       { icon: "✿", name: "Gentle grooming", text: "Coat, nail, and hygiene care delivered with patience." },
       { icon: "⌕", name: "Surgery & treatment", text: "Experienced veterinary teams for procedures and ongoing care." }
     ]
-  };
-})();
+};
