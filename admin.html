@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4"><title>Pet dashboard | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"><script defer src="data/pets.js"></script><script defer src="assets/js/data.js"></script><script defer src="assets/js/app.js"></script>
+</head>
+<body data-page="admin">
+  <div id="site-header"></div>
+  <main class="page-main">
+    <section class="page-heading"><p class="eyebrow">PAWHOME PARTNER SPACE</p><h1>Pet dashboard.</h1><p class="section-subtitle">Give each pet a profile and keep their home-finding journey up to date.</p></section>
+    <div class="admin-layout">
+      <section class="panel admin-form-panel"><p class="eyebrow">PET PROFILE</p><h2 id="pet-form-title">Add a new friend</h2>
+        <form id="pet-form">
+          <input type="hidden" name="id">
+          <label class="form-field">Name<input name="name" required maxlength="50"></label>
+          <div class="form-columns"><label class="form-field">Category<select name="species" required><option>Dogs</option><option>Cats</option><option>Birds</option><option>Rabbits</option><option>Others</option></select></label><label class="form-field">Breed<input name="breed" required maxlength="60"></label></div>
+          <div class="form-columns"><label class="form-field">Age<input name="age" required maxlength="30" placeholder="2 years"></label><label class="form-field">Status<select name="status"><option>Available</option><option>Adopted</option><option>Returned</option></select></label></div>
+          <label class="form-field">Image URL<input name="image" type="url" required placeholder="https://example.com/pet.jpg"></label>
+          <label class="form-field">Description<textarea name="story" rows="4" required maxlength="1000"></textarea></label>
+          <label class="form-field">Location<input name="location" required maxlength="80"></label>
+          <div class="form-actions"><button class="button button-dark" type="submit" id="pet-submit">Add pet</button><button class="button button-outline hidden" type="button" id="pet-cancel">Cancel edit</button></div>
+          <p id="admin-message" class="form-message" role="status"></p>
+        </form>
+      </section>
+      <section class="admin-list-panel"><div class="panel-heading"><div><p class="eyebrow">THE PAWHOME FAMILY</p><h2>Pet listings</h2></div><span id="admin-pet-count" class="pill"></span></div><div id="admin-pet-list" class="admin-pet-list"></div></section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>
