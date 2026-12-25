@@ -14,6 +14,32 @@ export function renderHeader(onHomeSearch) {
     : '<a href="login.html' + loginNext + '">Log in</a><a class="button button-dark button-small" href="register.html">Join us <span>→</span></a>';
   host.innerHTML = '<header class="site-header"><nav class="nav-inner" aria-label="Main navigation"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">♡</span><span class="brand-copy"><strong>PawHome</strong><small>Every Paw Deserves a Loving Home.</small></span></a><button class="mobile-menu" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation menu"><span></span><span></span><span></span></button><label class="nav-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Find your new best friend..." aria-label="Search pets"></label><div class="nav-links" id="primary-navigation"><a href="index.html">Home</a><a href="index.html#pets">Adopt a Pet</a><a href="shop.html">Pet Shop</a><details class="nav-dropdown"><summary>Pet Care <span aria-hidden="true">⌄</span></summary><div class="nav-dropdown-menu"><a href="pet-care.html#guides">Care Guides</a><a href="pet-care.html#clinics">Hospital Listings</a><a href="pet-care.html#services">Veterinary Services</a><a href="pet-care.html#wellness">Health &amp; Wellness</a></div></details><a href="index.html#about">About Us</a><a class="nav-favorites" href="favorites.html">Favorites <span class="favorite-count" id="favorite-count">' + favoriteCount + '</span></a><a class="nav-cart" href="shop.html" aria-label="Shopping cart">Cart <span class="cart-count" id="nav-cart-count">' + cartCount + '</span></a>' + accountLinks + '</div></nav></header>';
 
+  var currentPage = document.body.dataset.page;
+  var links = host.querySelectorAll(".nav-links > a");
+  var dropdown = host.querySelector(".nav-dropdown");
+  links.forEach(function (link) {
+    var href = link.getAttribute("href") || "";
+    var matchesPage = false;
+
+    if (currentPage === "home") {
+      if (window.location.hash === "#pets") matchesPage = href === "index.html#pets";
+      else if (window.location.hash === "#about") matchesPage = href === "index.html#about";
+      else matchesPage = href === "index.html";
+    }
+    if (currentPage === "shop") matchesPage = href === "shop.html" && !link.classList.contains("nav-cart");
+    if (currentPage === "favorites") matchesPage = href === "favorites.html";
+    if (currentPage === "profile") matchesPage = link.classList.contains("nav-account");
+    if (currentPage === "admin") matchesPage = href === "admin.html";
+
+    if (matchesPage) {
+      link.classList.add("active");
+      link.setAttribute("aria-current", "page");
+    }
+  });
+  if (currentPage === "care" && dropdown) {
+    dropdown.classList.add("active");
+  }
+
   var logoutButton = host.querySelector("[data-logout]");
   if (logoutButton) logoutButton.addEventListener("click", logout);
   var menuButton = host.querySelector(".mobile-menu");
