@@ -17,9 +17,9 @@ export const DATA = {
       { title: "Simple habits for a healthy pet", type: "All pets", read: "3 min read", image: "photo-1450778869180-41d0601e046e", text: "Fresh water, age-appropriate nutrition, enrichment, exercise, and routine veterinary visits support everyday wellbeing. Contact a veterinarian when you notice a change in appetite, energy, or behavior." }
     ],
     clinics: [
-      { name: "PawHome Community Clinic", address: "12 Garden Lane, Riverside", hours: "Mon–Sat, 8:00 AM–6:00 PM", phone: "+1 (555) 010-2400" },
-      { name: "Kind Paws Veterinary Center", address: "84 Willow Street, Oakwood", hours: "Mon–Sun, 9:00 AM–8:00 PM", phone: "+1 (555) 010-3870" },
-      { name: "Little Friends Animal Hospital", address: "5 Meadow Road, Northside", hours: "Mon–Fri, 7:30 AM–5:30 PM", phone: "+1 (555) 010-9250" }
+      { name: "PawHome Community Clinic", address: "12 Garden Lane, Riverside", hours: "Mon–Sat, 8:00 AM–6:00 PM", phone: "066416039" },
+      { name: "Kind Paws Veterinary Center", address: "84 Willow Street, Oakwood", hours: "Mon–Sun, 9:00 AM–8:00 PM", phone: "066416039" },
+      { name: "Little Friends Animal Hospital", address: "5 Meadow Road, Northside", hours: "Mon–Fri, 7:30 AM–5:30 PM", phone: "066416039" }
     ],
     services: [
       { icon: "♡", name: "Vaccinations", text: "Preventive vaccine schedules tailored to your pet and their stage of life." },

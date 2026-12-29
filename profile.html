@@ -9,8 +9,18 @@
 </head>
 <body data-page="profile">
   <div id="site-header"></div>
-  <main class="page-main"><section class="page-heading"><p class="eyebrow">YOUR PAWHOME STORY</p><h1 id="profile-title">My profile.</h1><p class="section-subtitle" id="profile-email"></p></section>
-    <section class="profile-section"><div class="panel-heading"><div><p class="eyebrow">LITTLE PAWS, BIG LOVE</p><h2>Pets in your care</h2></div></div><div id="adopted-grid" class="pet-grid"></div><div id="adopted-empty" class="empty-state hidden"><span>♡</span><h3>Your adoption story starts here.</h3><p>When you adopt a pet, you can follow their journey right here.</p><a href="index.html#pets" class="button button-dark">Meet the pets <span>→</span></a></div></section>
+  <script src="assets/js/header-shell.js"></script>
+  <main class="page-main"><section class="page-heading profile-heading"><div class="profile-avatar-area"><div class="profile-avatar" id="profile-avatar" aria-hidden="true"></div><button class="profile-edit-trigger" id="profile-edit-trigger" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg><span>Edit</span></button></div><div class="profile-heading-copy"><p class="eyebrow">YOUR PAWHOME STORY</p><h1 id="profile-title">My profile.</h1><p class="section-subtitle" id="profile-email"></p></div></section>
+    <dialog class="profile-edit-dialog" id="profile-edit-dialog" aria-labelledby="profile-edit-title">
+      <div class="profile-edit-heading"><div><p class="eyebrow">PROFILE DETAILS</p><h2 id="profile-edit-title">Edit your profile</h2></div><button class="profile-edit-close" id="profile-edit-close" type="button" aria-label="Close edit profile">×</button></div>
+      <form id="profile-details-form" class="profile-details-form" novalidate>
+        <label class="image-upload profile-image-upload"><span class="profile-image-preview" id="profile-image-preview" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M5 14v5h14v-5"/></svg></span><span class="image-upload-copy"><strong>Choose profile photo</strong><span>JPG, PNG or WEBP · up to 1 MB</span></span><span class="image-upload-name" id="profile-image-name">Optional</span><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="form-columns"><label class="form-field">Name<input type="text" name="name" autocomplete="name" maxlength="80" required></label><label class="form-field">Nickname<input type="text" name="nickname" autocomplete="nickname" maxlength="40" placeholder="Optional"></label></div>
+        <p id="profile-edit-message" class="form-message" role="alert"></p>
+        <div class="profile-edit-actions"><button class="button button-outline" id="profile-edit-cancel" type="button">Cancel</button><button class="button button-dark" type="submit">Save profile <span>→</span></button></div>
+      </form>
+    </dialog>
+    <section class="profile-section"><div class="panel-heading"><div><p class="eyebrow">LITTLE PAWS, BIG LOVE</p><h2>Pets in your care</h2></div></div><div id="adopted-grid" class="pet-grid"></div><div id="adopted-empty" class="empty-state hidden"><span>♡</span><h3>Your adoption story starts here.</h3><p>When you adopt a pet, you can follow their journey right here.</p><a href="adopt.html" class="button button-dark">Meet the pets <span>→</span></a></div></section>
     <section class="profile-section"><div class="panel-heading"><div><p class="eyebrow">EVERY CHAPTER MATTERS</p><h2>Adoption history</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Pet</th><th>Adopted</th><th>Status</th><th>Return details</th></tr></thead><tbody id="adoption-history"></tbody></table></div></section>
   </main>
   <div id="site-footer"></div>
