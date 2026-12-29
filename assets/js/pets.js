@@ -1,4 +1,4 @@
-import { getPets, cardMarkup, bindPetImageFallbacks } from "./api.js";
+import { getPets, loadPetsFromBackend, cardMarkup, bindPetImageFallbacks } from "./api.js";
 import { bindFavoriteButtons } from "./favorites.js";
 
 var activeCategory = "All";
@@ -29,31 +29,43 @@ export function renderFeed() {
 }
 
 
-export function setupHome() {
+export async function setupHome() {
   var chips = document.querySelectorAll(".category-chip[data-category]");
+
   chips.forEach(function (chip) {
     chip.addEventListener("click", function () {
       activeCategory = chip.dataset.category;
+
       chips.forEach(function (item) {
         var selected = item === chip;
         item.classList.toggle("active", selected);
         item.setAttribute("aria-pressed", String(selected));
       });
+
       renderFeed();
     });
   });
+
   var reset = document.getElementById("reset-filters");
-  if (reset) reset.addEventListener("click", function () {
-    activeCategory = "All";
-    chips.forEach(function (chip) {
-      var selected = chip.dataset.category === "All";
-      chip.classList.toggle("active", selected);
-      chip.setAttribute("aria-pressed", String(selected));
+
+  if (reset) {
+    reset.addEventListener("click", function () {
+      activeCategory = "All";
+
+      chips.forEach(function (chip) {
+        var selected = chip.dataset.category === "All";
+        chip.classList.toggle("active", selected);
+        chip.setAttribute("aria-pressed", String(selected));
+      });
+
+      var search = document.getElementById("global-search");
+      if (search) search.value = "";
+
+      renderFeed();
     });
-    var search = document.getElementById("global-search");
-    if (search) search.value = "";
-    renderFeed();
-  });
+  }
+
+  await loadPetsFromBackend();
   renderFeed();
 }
 

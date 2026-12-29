@@ -6,28 +6,61 @@ export function safeNextPage() {
 }
 
 
+
 export function setupLogin() {
   var form = document.getElementById("login-form");
   if (!form) return;
-  form.addEventListener("submit", function (event) {
+
+  form.addEventListener("submit", async function (event) {
     event.preventDefault();
+
     var email = form.elements.email.value.trim().toLowerCase();
     var password = form.elements.password.value;
     var message = document.getElementById("login-message");
+
     if (!email || !password) {
       message.textContent = "Enter your email and password to log in.";
       return;
     }
-    var users = readJson(KEYS.users, []);
-    var user = users.find(function (item) { return item.email === email && item.password === password; });
-    if (!user) {
-      message.textContent = "That email and password don’t match. Please try again.";
-      return;
+
+    try {
+      message.textContent = "Logging in...";
+
+      const response = await fetch("http://localhost:3000/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        message.textContent = data.message || "Login failed.";
+        return;
+      }
+
+      writeJson(KEYS.session, {
+        user_id: data.user.user_id,
+        name: data.user.full_name || email,
+        email: email,
+        role: data.user.role,
+        token: data.token
+      });
+
+      window.location.href = safeNextPage();
+
+    } catch (error) {
+      console.error("Login error:", error);
+      message.textContent = "Cannot connect to the server. Please try again.";
     }
-    writeJson(KEYS.session, { name: user.name, email: user.email, role: user.role || "User" });
-    window.location.href = safeNextPage();
   });
 }
+
 
 
 export function setupRegister() {

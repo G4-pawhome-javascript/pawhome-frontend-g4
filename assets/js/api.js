@@ -77,6 +77,50 @@ export function getPets() {
 }
 
 
+export async function loadPetsFromBackend() {
+  try {
+    var response = await fetch("http://localhost:3000/api/pets");
+    var result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Could not load pets.");
+    }
+
+    var pets = result.data.map(function (pet) {
+      var speciesMap = {
+        Dog: "Dogs",
+        Cat: "Cats",
+        Bird: "Birds",
+        Rabbit: "Rabbits"
+      };
+
+      return {
+        id: pet.pet_id,
+        name: pet.name,
+        species: speciesMap[pet.species] || "Others",
+        breed: pet.breed || "",
+        age: pet.age,
+        gender: pet.gender || "",
+        size: pet.size || "",
+        image: pet.image_url || "",
+        status: pet.status === "adopted" ? "Adopted" : "Available",
+        personality: pet.description || "",
+        story: pet.description || "",
+        location: "",
+        health_info: pet.health_info || "",
+        vaccination_status: pet.vaccination_status || ""
+      };
+    });
+
+    savePets(pets);
+    return pets;
+
+  } catch (error) {
+    console.error("Could not load pets from backend:", error);
+    return getPets();
+  }
+}
+
 export function savePets(pets) {
   writeJson(KEYS.pets, pets);
 }
