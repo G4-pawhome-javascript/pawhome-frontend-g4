@@ -1,23 +1,15 @@
-import { getPets, cardMarkup, bindPetImageFallbacks } from "./api.js";
+import { getPets, getCurrentUser, getFavorites, cardMarkup, bindPetImageFallbacks } from "./api.js";
 import { bindFavoriteButtons } from "./favorites.js";
 
 var activeCategory = "All";
-
-export function searchTerm() {
-  var input = document.getElementById("global-search");
-  return (input ? input.value : "").trim().toLowerCase();
-}
-
 
 export function renderFeed() {
   var grid = document.getElementById("pet-grid");
   if (!grid) return;
   var pets = getPets();
-  var query = searchTerm();
   var filtered = pets.filter(function (pet) {
     var matchesCategory = activeCategory === "All" || (activeCategory === "Others" ? pet.species === "Others" : pet.species === activeCategory);
-    var content = [pet.name, pet.breed, pet.personality, pet.story, pet.species, pet.location].join(" ").toLowerCase();
-    return matchesCategory && (!query || content.indexOf(query) !== -1);
+    return matchesCategory;
   });
   grid.innerHTML = filtered.map(cardMarkup).join("");
   bindPetImageFallbacks(grid);
@@ -30,6 +22,19 @@ export function renderFeed() {
 
 
 export function setupHome() {
+  var favoriteCount = document.getElementById("favorite-count");
+  if (favoriteCount) favoriteCount.textContent = getFavorites().length;
+  var addAnimalButton = document.getElementById("pet-section-add-animal");
+  var user = getCurrentUser();
+  if (addAnimalButton) {
+    var isAdmin = user && user.role === "Admin/Owner";
+    addAnimalButton.classList.toggle("hidden", !isAdmin);
+    if (isAdmin) {
+      addAnimalButton.addEventListener("click", function () {
+        window.location.href = "admin.html#pet-form";
+      });
+    }
+  }
   var chips = document.querySelectorAll(".category-chip[data-category]");
   chips.forEach(function (chip) {
     chip.addEventListener("click", function () {
@@ -50,8 +55,6 @@ export function setupHome() {
       chip.classList.toggle("active", selected);
       chip.setAttribute("aria-pressed", String(selected));
     });
-    var search = document.getElementById("global-search");
-    if (search) search.value = "";
     renderFeed();
   });
   renderFeed();

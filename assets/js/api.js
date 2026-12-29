@@ -1,4 +1,5 @@
 import { SEED_PETS } from "../../data/pets.js";
+import { DATA } from "./data.js";
 
 export var KEYS = {
   pets: "pawhome-pets",
@@ -7,8 +8,10 @@ export var KEYS = {
   session: "pawhome-current-user",
   adoptions: "pawhome-adoptions",
   cart: "pawhome-cart",
+  products: "pawhome-products",
   orders: "pawhome-orders",
-  vetRequests: "pawhome-vet-requests"
+  vetRequests: "pawhome-vet-requests",
+  adminRequests: "pawhome-admin-requests"
 };
 var LEGACY_IMAGE_FIXES = {
   maple: { oldImage: "photo-1508814437936-f0c7d18a9217", newImage: "photo-1551717743-49959800b1f6" },
@@ -33,7 +36,15 @@ export function writeJson(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (error) {
     console.error("Could not save PawHome data to localStorage.", error);
-    window.alert("Your changes could not be saved in this browser. Please check your available storage and try again.");
+    if (window.PawHomeDialog) {
+      window.PawHomeDialog("Your changes could not be saved in this browser. Please check your available storage and try again.", {
+        title: "Could not save",
+        confirmText: "OK",
+        cancelText: "Cancel"
+      });
+    } else {
+      console.error("PawHome dialog is unavailable.");
+    }
     throw error;
   }
 }
@@ -81,10 +92,28 @@ export function savePets(pets) {
   writeJson(KEYS.pets, pets);
 }
 
+export function getProducts() {
+  var products = readJson(KEYS.products, []);
+  return DATA.products.concat(Array.isArray(products) ? products : []);
+}
+
+
+export function saveProducts(products) {
+  writeJson(KEYS.products, products);
+}
+
 
 export function getCurrentUser() {
   var user = readJson(KEYS.session, null);
-  return user && typeof user.email === "string" ? user : null;
+  if (!user || typeof user.email !== "string") return null;
+  var users = readJson(KEYS.users, []);
+  if (!Array.isArray(users)) return user;
+  var account = users.find(function (item) { return item.email === user.email; });
+  if (!account) return user;
+  return Object.assign({}, user, {
+    nickname: typeof account.nickname === "string" ? account.nickname : "",
+    avatar: typeof account.avatar === "string" ? account.avatar : ""
+  });
 }
 
 
@@ -129,6 +158,7 @@ export function fallbackPetImage(pet, width) {
 export function petImage(pet, width) {
   var image = String(pet.image || "");
   if (!image) return fallbackPetImage(pet, width);
+  if (/^data:image\//i.test(image)) return image;
   if (/^https?:\/\//i.test(image)) return image;
   return "https://images.unsplash.com/" + image + "?auto=format&fit=crop&w=" + (width || 760) + "&q=82";
 }
@@ -148,6 +178,7 @@ export function bindPetImageFallbacks(root) {
 
 export function productImage(product) {
   var image = String(product.image || "");
+  if (/^data:image\//i.test(image)) return image;
   return /^https?:\/\//i.test(image) ? image : "https://images.unsplash.com/" + image + "?auto=format&fit=crop&w=720&q=82";
 }
 

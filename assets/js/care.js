@@ -1,5 +1,5 @@
 import { DATA } from "./data.js";
-import { KEYS, readJson, writeJson, escapeHtml, getCurrentUser } from "./api.js";
+import { KEYS, readJson, writeJson, escapeHtml } from "./api.js";
 
 export function setupCare() {
   var guides = document.getElementById("guide-grid");
@@ -10,40 +10,49 @@ export function setupCare() {
     return '<article class="clinic-card panel"><span class="clinic-icon">✚</span><h3>' + escapeHtml(clinic.name) + '</h3><p>' + escapeHtml(clinic.address) + '</p><p>' + escapeHtml(clinic.hours) + '</p><a href="tel:' + escapeHtml(clinic.phone.replace(/[^\d+]/g, "")) + '">' + escapeHtml(clinic.phone) + '</a></article>';
   }).join("");
   document.getElementById("service-grid").innerHTML = DATA.services.map(function (service) {
-    return '<article class="service-card"><span>' + escapeHtml(service.icon) + '</span><h3>' + escapeHtml(service.name) + '</h3><p>' + escapeHtml(service.text) + '</p></article>';
+    return '<article class="service-card"><span>' + escapeHtml(service.icon) + '</span><h3>' + escapeHtml(service.name) + '</h3><p>' + escapeHtml(service.text) + '</p><button class="button button-outline button-small" type="button" data-book-service="' + escapeHtml(service.name) + '">Book this service <span aria-hidden="true">→</span></button></article>';
   }).join("");
 
-  var form = document.getElementById("vet-form");
-  var message = document.getElementById("vet-message");
-  var user = getCurrentUser();
-  var requests = readJson(KEYS.vetRequests, []);
-  if (!Array.isArray(requests)) requests = [];
-  var ownRequests = requests.filter(function (request) {
-    return user ? request.email === user.email : !request.email;
+  var bookingForm = document.getElementById("booking-form");
+  var bookingMessage = document.getElementById("booking-message");
+  var today = new Date();
+  var localToday = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+  bookingForm.elements.appointmentDate.min = localToday;
+  document.querySelectorAll("[data-book-service]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      bookingForm.elements.service.value = button.dataset.bookService;
+      bookingForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      bookingForm.elements.service.focus({ preventScroll: true });
+    });
   });
-  document.getElementById("vet-submissions").innerHTML = ownRequests.length
-    ? '<p class="request-confirmation">You have ' + ownRequests.length + ' request(s) saved in this browser.</p>'
-    : "";
-  form.addEventListener("submit", function (event) {
+  bookingForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    var request = {
-      id: "vet-" + Date.now(),
-      name: form.elements.name.value.trim(),
-      email: form.elements.email.value.trim().toLowerCase(),
-      petType: form.elements.petType.value,
-      requestType: form.elements.requestType.value,
-      message: form.elements.message.value.trim(),
+    var booking = {
+      id: "reservation-" + Date.now().toString(36),
+      name: bookingForm.elements.name.value.trim(),
+      email: bookingForm.elements.email.value.trim().toLowerCase(),
+      petType: bookingForm.elements.petType.value,
+      type: "Service reservation",
+      service: bookingForm.elements.service.value,
+      appointmentDate: bookingForm.elements.appointmentDate.value,
+      appointmentTime: bookingForm.elements.appointmentTime.value,
+      notes: bookingForm.elements.message.value.trim(),
+      message: [
+        "Service: " + bookingForm.elements.service.value,
+        "Pet type: " + bookingForm.elements.petType.value,
+        "Requested day: " + bookingForm.elements.appointmentDate.value,
+        "Requested time: " + bookingForm.elements.appointmentTime.value,
+        bookingForm.elements.message.value.trim() ? "Notes: " + bookingForm.elements.message.value.trim() : ""
+      ].filter(Boolean).join("\n"),
       createdAt: new Date().toISOString()
     };
-    if (!request.name || !request.email || !request.message) {
-      message.textContent = "Please complete your name, email, and message.";
-      return;
-    }
-    requests.push(request);
-    writeJson(KEYS.vetRequests, requests);
-    form.reset();
-    message.textContent = "Demo request saved in this browser only. No clinic has been contacted.";
-    document.getElementById("vet-submissions").innerHTML = '<p class="request-confirmation">You have ' + requests.filter(function (item) { return item.email === request.email; }).length + ' request(s) saved in this browser.</p>';
+    var requests = readJson(KEYS.adminRequests, []);
+    if (!Array.isArray(requests)) requests = [];
+    requests.unshift(booking);
+    writeJson(KEYS.adminRequests, requests);
+    bookingForm.reset();
+    bookingForm.elements.appointmentDate.min = localToday;
+    bookingMessage.textContent = "Reservation request saved for admin review in this browser. No clinic has been contacted and the appointment is not confirmed.";
   });
 }
 
