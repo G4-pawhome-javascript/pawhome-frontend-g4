@@ -1,6 +1,5 @@
-import { DATA } from "./data.js";
-import { KEYS, readJson, writeJson, escapeHtml, productImage } from "./api.js";
-import { updateCartCount } from "./ui.js";
+import { KEYS, readJson, writeJson, getProducts, getCurrentUser, escapeHtml, productImage } from "./api.js";
+import { showDialog, updateCartCount } from "./ui.js";
 
 var activeProductCategory = "All";
 
@@ -24,7 +23,7 @@ export function updateCart(productId, change) {
 export function renderProducts() {
   var grid = document.getElementById("product-grid");
   if (!grid) return;
-  var products = DATA.products.filter(function (product) {
+  var products = getProducts().filter(function (product) {
     return activeProductCategory === "All" || product.category === activeProductCategory;
   });
   grid.innerHTML = products.map(function (product) {
@@ -73,7 +72,7 @@ export function renderCart() {
   var cart = getCart();
   var total = 0;
   itemsRoot.innerHTML = cart.map(function (item) {
-    var product = DATA.products.find(function (entry) { return entry.id === item.id; });
+    var product = getProducts().find(function (entry) { return entry.id === item.id; });
     if (!product) return "";
     total += product.price * item.quantity;
     return '<article class="cart-item"><img src="' + escapeHtml(productImage(product)) + '" alt=""><div class="cart-item-info"><strong>' + escapeHtml(product.name) + '</strong><span>$' + product.price.toFixed(2) + ' each</span><div class="quantity-controls"><button type="button" data-cart-change="-1" data-product-id="' + escapeHtml(product.id) + '" aria-label="Decrease quantity">−</button><span>' + item.quantity + '</span><button type="button" data-cart-change="1" data-product-id="' + escapeHtml(product.id) + '" aria-label="Increase quantity">+</button><button type="button" class="remove-cart-item" data-remove-item="' + escapeHtml(product.id) + '">Remove</button></div></div><strong>$' + (product.price * item.quantity).toFixed(2) + '</strong></article>';
@@ -118,11 +117,17 @@ export function setupShop() {
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") closeCart();
   });
-  document.getElementById("checkout-button").addEventListener("click", function () {
+  document.getElementById("checkout-button").addEventListener("click", async function () {
     var cart = getCart();
     if (!cart.length) return;
+    var confirmed = await showDialog("Place this demo order and clear your cart?", {
+      title: "Confirm checkout",
+      confirmText: "Place order",
+      cancelText: "Cancel"
+    });
+    if (!confirmed) return;
     var items = cart.map(function (item) {
-      var product = DATA.products.find(function (entry) { return entry.id === item.id; });
+      var product = getProducts().find(function (entry) { return entry.id === item.id; });
       return product ? { id: product.id, name: product.name, price: product.price, quantity: item.quantity } : null;
     }).filter(Boolean);
     var total = items.reduce(function (sum, item) { return sum + item.price * item.quantity; }, 0);
@@ -133,7 +138,14 @@ export function setupShop() {
     renderCart();
     renderOrders();
     closeCart();
-    window.alert("Your demo order has been saved. Thanks for shopping with PawHome!");
+    showDialog("Your demo order has been saved. Thanks for shopping with PawHome!", {
+      title: "Order saved",
+      confirmText: "OK",
+      cancelText: "Cancel"
+    });
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key === KEYS.products) renderProducts();
   });
 }
 

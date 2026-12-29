@@ -1,5 +1,5 @@
 import { getFavorites, saveFavorites, getPets, cardMarkup, bindPetImageFallbacks } from "./api.js";
-import { updateFavoriteCount } from "./ui.js";
+import { showDialog, updateFavoriteCount } from "./ui.js";
 
 export function bindFavoriteButtons(root, onChange) {
   root.querySelectorAll("[data-favorite]").forEach(function (button) {
@@ -32,8 +32,13 @@ export function setupFavorites() {
   if (empty) empty.classList.toggle("hidden", savedPets.length > 0);
   if (clear) {
     clear.classList.toggle("hidden", savedPets.length === 0);
-    clear.onclick = function () {
-      if (window.confirm("Remove all pets from your favorites?")) {
+    clear.onclick = async function () {
+      var confirmed = await showDialog("Remove all pets from your favorites?", {
+        title: "Clear favorites?",
+        confirmText: "Remove all",
+        cancelText: "Cancel"
+      });
+      if (confirmed) {
         saveFavorites([]);
         updateFavoriteCount();
         setupFavorites();

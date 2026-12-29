@@ -1,15 +1,28 @@
-import { KEYS, readJson, writeJson, getCurrentUser } from "./api.js";
+import { getPets, loadPetsFromBackend, getCurrentUser, getFavorites, cardMarkup, bindPetImageFallbacks } from "./api.js";
 
 export function safeNextPage() {
   var next = new URLSearchParams(window.location.search).get("next") || "";
-  return /^(index|admin|profile|shop|pet-care|favorites|pet-detail)\.html(?:[?#].*)?$/.test(next) ? next : "index.html";
+  return /^(index|adopt|admin|profile|shop|pet-care|favorites|pet-detail)\.html(?:[?#].*)?$/.test(next) ? next : "index.html";
 }
 
+export function setupPasswordVisibility(form) {
+  form.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var input = button.previousElementSibling;
+      var isVisible = input.type === "text";
+      input.type = isVisible ? "password" : "text";
+      button.textContent = isVisible ? "Show" : "Hide";
+      button.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
+      button.setAttribute("aria-pressed", String(!isVisible));
+    });
+  });
+}
 
 
 export function setupLogin() {
   var form = document.getElementById("login-form");
   if (!form) return;
+  setupPasswordVisibility(form);
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -66,6 +79,7 @@ export function setupLogin() {
 export function setupRegister() {
   var form = document.getElementById("register-form");
   if (!form) return;
+  setupPasswordVisibility(form);
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var name = form.elements.name.value.trim();

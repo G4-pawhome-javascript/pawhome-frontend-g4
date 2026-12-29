@@ -9,12 +9,13 @@
 </head>
 <body data-page="login">
   <div id="site-header"></div>
+  <script src="assets/js/header-shell.js"></script>
   <main class="auth-main"><section class="auth-card">
     <a class="auth-back" href="index.html">← Back to PawHome</a>
     <div class="auth-mark">♡</div><p class="eyebrow">YOUR PAWHOME ACCOUNT</p><h1>Welcome back.</h1><p class="auth-intro">Your favorite faces missed you.</p>
     <form id="login-form" novalidate>
       <label class="form-field">Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
-      <label class="form-field">Password<input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+      <label class="form-field">Password<div class="password-input-wrap"><input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">Show</button></div></label>
       <p class="form-message" id="login-message" role="alert"></p>
       <button class="button button-dark button-full" type="submit">Log in <span>→</span></button>
     </form>

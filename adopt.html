@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F3E9"><title>Adopt a pet | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"><script type="module" src="assets/js/app.js"></script>
+</head>
+<body data-page="pets">
+  <div id="site-header"></div>
+  <script src="assets/js/header-shell.js"></script>
+  <main>
+    <section class="pets-section adopt-pets-section" id="pets">
+      <div class="section-heading">
+        <div><p class="eyebrow">FIND YOUR COMPANION</p><h1 class="adopt-pets-title">All paws, all personalities.</h1><p class="section-subtitle">Browse our available animals and find a new friend to welcome home.</p></div>
+        <div class="feed-count" id="result-count"></div>
+      </div>
+      <div class="filter-row">
+        <div class="category-list" role="group" aria-label="Filter pets by species">
+          <button class="category-chip active" type="button" data-category="All" aria-pressed="true"><span>✿</span> All friends</button>
+          <button class="category-chip" type="button" data-category="Dogs" aria-pressed="false"><span>🐕</span> Dogs <small>ឆ្កែ</small></button>
+          <button class="category-chip" type="button" data-category="Cats" aria-pressed="false"><span>🐈</span> Cats <small>ឆ្មា</small></button>
+          <button class="category-chip" type="button" data-category="Rabbits" aria-pressed="false"><span>🐇</span> Rabbits <small>ទន្សាយ</small></button>
+          <button class="category-chip" type="button" data-category="Birds" aria-pressed="false"><span>🕊</span> Birds <small>បក្សី</small></button>
+          <button class="category-chip" type="button" data-category="Others" aria-pressed="false"><span>🐾</span> Other</button>
+        </div>
+        <div class="pet-section-actions">
+          <a class="button button-outline pet-favorites-link" href="favorites.html">♡ Favorites <span class="favorite-count" id="favorite-count">0</span></a>
+          <button class="button button-dark hidden" type="button" id="pet-section-add-animal">Add Animal <span>＋</span></button>
+        </div>
+      </div>
+      <div class="pet-grid" id="pet-grid" aria-live="polite"></div>
+      <div class="empty-state hidden" id="empty-state"><span>🐾</span><h3>No new friends found</h3><p>Try a different search or pick another category.</p><button class="button button-outline" id="reset-filters" type="button">Clear filters</button></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>

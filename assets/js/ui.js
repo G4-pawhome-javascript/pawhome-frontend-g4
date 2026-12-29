@@ -1,47 +1,121 @@
-import { getCurrentUser, getFavorites, KEYS, readJson, escapeHtml } from "./api.js";
+import { getFavorites, KEYS, readJson, escapeHtml } from "./api.js";
 import { logout } from "./auth.js";
 
-export function renderHeader(onHomeSearch) {
+export function showDialog(message, options) {
+  var settings = options || {};
+  var existing = document.getElementById("pawhome-dialog");
+  if (existing) existing.remove();
+
+  var backdrop = document.createElement("div");
+  backdrop.id = "pawhome-dialog";
+  backdrop.className = "pawhome-dialog-backdrop";
+  backdrop.setAttribute("role", "presentation");
+  backdrop.innerHTML = '<section class="pawhome-dialog" role="dialog" aria-modal="true" aria-labelledby="pawhome-dialog-title"><p class="eyebrow">PAWHOME</p><h2 id="pawhome-dialog-title">' + escapeHtml(settings.title || "Please confirm") + '</h2><p class="pawhome-dialog-message"></p><div class="pawhome-dialog-actions"><button type="button" class="button button-outline" data-dialog-cancel>Cancel</button><button type="button" class="button button-dark" data-dialog-ok>OK</button></div></section>';
+  backdrop.querySelector(".pawhome-dialog-message").textContent = message;
+  document.body.appendChild(backdrop);
+
+  var cancelButton = backdrop.querySelector("[data-dialog-cancel]");
+  var okButton = backdrop.querySelector("[data-dialog-ok]");
+  okButton.textContent = settings.confirmText || "OK";
+  cancelButton.textContent = settings.cancelText || "Cancel";
+  cancelButton.hidden = settings.hideCancel === true;
+  document.body.style.overflow = "hidden";
+
+  return new Promise(function (resolve) {
+    var settled = false;
+    function close(result) {
+      if (settled) return;
+      settled = true;
+      backdrop.remove();
+      document.body.style.removeProperty("overflow");
+      document.removeEventListener("keydown", handleKey);
+      resolve(result);
+    }
+    function handleKey(event) {
+      if (event.key === "Escape") close(false);
+    }
+    cancelButton.addEventListener("click", function () { close(false); });
+    okButton.addEventListener("click", function () { close(true); });
+    backdrop.addEventListener("click", function (event) {
+      if (event.target === backdrop) close(false);
+    });
+    document.addEventListener("keydown", handleKey);
+    window.requestAnimationFrame(function () {
+      okButton.focus();
+    });
+  });
+}
+
+window.PawHomeDialog = showDialog;
+
+export function renderHeader() {
   var host = document.getElementById("site-header");
   if (!host) return;
-  var user = getCurrentUser();
-  var favoriteCount = getFavorites().length;
-  var cart = readJson(KEYS.cart, []);
-  var cartCount = Array.isArray(cart) ? cart.reduce(function (sum, item) { return sum + Number(item.quantity || 0); }, 0) : 0;
-  var loginNext = /^(admin|profile)$/.test(document.body.dataset.page) ? "?next=" + encodeURIComponent(document.body.dataset.page + ".html") : "";
-  var accountLinks = user
-    ? '<a class="nav-account" href="profile.html"><span class="nav-avatar">' + escapeHtml(user.name.charAt(0).toUpperCase()) + '</span><span>' + escapeHtml(user.name.split(" ")[0]) + '</span></a>' + (user.role === "Admin/Owner" ? '<a href="admin.html">Dashboard</a>' : "") + '<button class="nav-logout" type="button" data-logout>Log out</button>'
-    : '<a href="login.html' + loginNext + '">Log in</a><a class="button button-dark button-small" href="register.html">Join us <span>→</span></a>';
-  host.innerHTML = '<header class="site-header"><nav class="nav-inner" aria-label="Main navigation"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">♡</span><span class="brand-copy"><strong>PawHome</strong><small>Every Paw Deserves a Loving Home.</small></span></a><button class="mobile-menu" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation menu"><span></span><span></span><span></span></button><label class="nav-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Find your new best friend..." aria-label="Search pets"></label><div class="nav-links" id="primary-navigation"><a href="index.html">Home</a><a href="index.html#pets">Adopt a Pet</a><a href="shop.html">Pet Shop</a><details class="nav-dropdown"><summary>Pet Care <span aria-hidden="true">⌄</span></summary><div class="nav-dropdown-menu"><a href="pet-care.html#guides">Care Guides</a><a href="pet-care.html#clinics">Hospital Listings</a><a href="pet-care.html#services">Veterinary Services</a><a href="pet-care.html#wellness">Health &amp; Wellness</a></div></details><a href="index.html#about">About Us</a><a class="nav-favorites" href="favorites.html">Favorites <span class="favorite-count" id="favorite-count">' + favoriteCount + '</span></a><a class="nav-cart" href="shop.html" aria-label="Shopping cart">Cart <span class="cart-count" id="nav-cart-count">' + cartCount + '</span></a>' + accountLinks + '</div></nav></header>';
+  if (!host.querySelector(".nav-links")) {
+    console.error("PawHome navigation was not available when the page initialized.");
+    return;
+  }
 
   var currentPage = document.body.dataset.page;
   var links = host.querySelectorAll(".nav-links > a");
   var dropdown = host.querySelector(".nav-dropdown");
-  links.forEach(function (link) {
-    var href = link.getAttribute("href") || "";
-    var matchesPage = false;
+  var accountMenu = host.querySelector(".nav-account-menu");
+  function updateActiveNavigation() {
+    var currentHash = window.location.hash;
+    var activeCareLink = false;
 
-    if (currentPage === "home") {
-      if (window.location.hash === "#pets") matchesPage = href === "index.html#pets";
-      else if (window.location.hash === "#about") matchesPage = href === "index.html#about";
-      else matchesPage = href === "index.html";
-    }
-    if (currentPage === "shop") matchesPage = href === "shop.html" && !link.classList.contains("nav-cart");
-    if (currentPage === "favorites") matchesPage = href === "favorites.html";
-    if (currentPage === "profile") matchesPage = link.classList.contains("nav-account");
-    if (currentPage === "admin") matchesPage = href === "admin.html";
+    links.forEach(function (link) {
+      var href = link.getAttribute("href") || "";
+      var matchesPage = false;
 
-    if (matchesPage) {
-      link.classList.add("active");
-      link.setAttribute("aria-current", "page");
+      link.classList.remove("active");
+      link.removeAttribute("aria-current");
+
+      if (currentPage === "home") {
+        if (currentHash === "#about") matchesPage = href === "index.html#about";
+        else matchesPage = href === "index.html";
+      }
+      if (currentPage === "pets") matchesPage = href === "adopt.html";
+      if (currentPage === "shop") matchesPage = href === "shop.html";
+      if (currentPage === "favorites") matchesPage = href === "favorites.html";
+      if (currentPage === "admin") matchesPage = href === "admin.html";
+      if (currentPage === "login") matchesPage = href.indexOf("login.html") === 0;
+      if (currentPage === "register") matchesPage = href === "register.html";
+      if (currentPage === "detail") matchesPage = href === "adopt.html";
+      if (currentPage === "request") matchesPage = href === "request.html";
+
+      if (matchesPage) {
+        link.classList.add("active");
+        link.setAttribute("aria-current", href.indexOf("#") >= 0 ? "location" : "page");
+      }
+    });
+
+    if (dropdown) {
+      dropdown.querySelectorAll(".nav-dropdown-menu a").forEach(function (link) {
+        var isCurrentCareLink = currentPage === "care" && link.getAttribute("href") === "pet-care.html" + currentHash;
+        link.classList.toggle("active", isCurrentCareLink);
+        if (isCurrentCareLink) {
+          link.setAttribute("aria-current", "location");
+          activeCareLink = true;
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+      dropdown.classList.toggle("active", currentPage === "care" || activeCareLink);
     }
-  });
-  if (currentPage === "care" && dropdown) {
-    dropdown.classList.add("active");
+    if (accountMenu) accountMenu.classList.toggle("active", currentPage === "profile" || currentPage === "admin");
   }
+
+  updateActiveNavigation();
+  window.addEventListener("hashchange", updateActiveNavigation);
 
   var logoutButton = host.querySelector("[data-logout]");
   if (logoutButton) logoutButton.addEventListener("click", logout);
+  if (accountMenu) {
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") accountMenu.open = false;
+    });
+  }
   var menuButton = host.querySelector(".mobile-menu");
   var navigation = host.querySelector("#primary-navigation");
   if (menuButton && navigation) {
@@ -53,6 +127,7 @@ export function renderHeader(onHomeSearch) {
     });
     navigation.querySelectorAll("a").forEach(function (link) {
       link.addEventListener("click", function () {
+        if (accountMenu && accountMenu.contains(link)) accountMenu.open = false;
         menuButton.setAttribute("aria-expanded", "false");
         menuButton.setAttribute("aria-label", "Open navigation menu");
         navigation.classList.remove("is-open");
@@ -63,18 +138,6 @@ export function renderHeader(onHomeSearch) {
         menuButton.setAttribute("aria-expanded", "false");
         menuButton.setAttribute("aria-label", "Open navigation menu");
         navigation.classList.remove("is-open");
-      }
-    });
-  }
-  var search = document.getElementById("global-search");
-  if (search) {
-    search.value = new URLSearchParams(window.location.search).get("q") || "";
-    search.addEventListener("input", function () {
-      if (document.body.dataset.page === "home" && onHomeSearch) onHomeSearch();
-    });
-    search.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" && document.body.dataset.page !== "home") {
-        window.location.href = "index.html?q=" + encodeURIComponent(search.value.trim()) + "#pets";
       }
     });
   }
@@ -90,7 +153,7 @@ export function updateFavoriteCount() {
 export function updateCartCount() {
   var cart = readJson(KEYS.cart, []);
   var count = Array.isArray(cart) ? cart.reduce(function (sum, item) { return sum + Number(item.quantity || 0); }, 0) : 0;
-  var badges = document.querySelectorAll("#cart-count, #nav-cart-count");
+  var badges = document.querySelectorAll("#cart-count");
   badges.forEach(function (badge) { badge.textContent = count; });
 }
 
@@ -98,6 +161,6 @@ export function updateCartCount() {
 export function renderFooter() {
   var host = document.getElementById("site-footer");
   if (!host) return;
-  host.innerHTML = '<footer class="site-footer"><div class="footer-inner"><div class="footer-brand-block"><a class="footer-brand" href="index.html">♡ PawHome</a><p>Every Paw Deserves a Loving Home.</p><p class="footer-contact">Project demo contact: <a href="mailto:hello@pawhome.demo">hello@pawhome.demo</a></p></div><div class="footer-links"><a href="index.html#pets">Adopt a Pet</a><a href="shop.html">Pet Shop</a><a href="pet-care.html">Pet Care</a><a href="index.html#about">About Us</a></div><div class="footer-social"><strong>Find us online</strong><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram <span>(PawHome account coming soon)</span></a><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook <span>(PawHome account coming soon)</span></a></div></div><div class="footer-bottom">© PawHome · Student project demo · Made for the love we give our pets.</div></footer>';
+  host.innerHTML = '<footer class="site-footer"><div class="footer-inner"><div class="footer-brand-block"><a class="footer-brand" href="index.html">♡ PawHome</a><p>Every Paw Deserves a Loving Home.</p><p class="footer-contact">Project demo contact: <a href="mailto:hello@pawhome.demo">hello@pawhome.demo</a></p></div><div class="footer-links"><a href="adopt.html">Adopt a Pet</a><a href="shop.html">Pet Shop</a><a href="pet-care.html">Pet Care</a><a href="index.html#about">About Us</a></div><div class="footer-social"><strong>Find us online</strong><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram <span>(PawHome account coming soon)</span></a><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook <span>(PawHome account coming soon)</span></a></div></div><div class="footer-bottom">© PawHome · Student project demo · Made for the love we give our pets.</div></footer>';
 }
 
