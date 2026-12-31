@@ -13,6 +13,35 @@ export var KEYS = {
   vetRequests: "pawhome-vet-requests",
   adminRequests: "pawhome-admin-requests"
 };
+
+export var API_BASE = "http://localhost:3000";
+
+export function apiRole(role) {
+  if (role === "shelter_admin") return "Admin/Owner";
+  if (role === "adopter") return "User";
+  return role === "Admin/Owner" || role === "User" ? role : "User";
+}
+
+export function backendRole(role) {
+  return role === "Admin/Owner" ? "shelter_admin" : "adopter";
+}
+
+export async function apiRequest(path, options) {
+  var settings = Object.assign({}, options || {});
+  settings.headers = Object.assign({ "Content-Type": "application/json" }, settings.headers || {});
+  var session = readJson(KEYS.session, null);
+  if (session && session.token && !settings.headers.Authorization) {
+    settings.headers.Authorization = "Bearer " + session.token;
+  }
+  var response = await fetch(API_BASE + path, settings);
+  var result = await response.json().catch(function () { return {}; });
+  if (!response.ok) {
+    var error = new Error(result.message || "The server request failed.");
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
 var LEGACY_IMAGE_FIXES = {
   maple: { oldImage: "photo-1508814437936-f0c7d18a9217", newImage: "photo-1551717743-49959800b1f6" },
   wren: { oldImages: ["photo-1501706362039-c6e13d5c8f73", "photo-1552728089-57bdde30beb3", "photo-1452570053594-1b985d6ea890"], newImage: "photo-1541971126-d98efa910469" },

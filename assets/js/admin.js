@@ -1,4 +1,4 @@
-import { getPets, savePets, saveProducts, getFavorites, saveFavorites, KEYS, readJson, writeJson, escapeHtml, petImage, fallbackPetImage, bindPetImageFallbacks } from "./api.js";
+import { getPets, savePets, saveProducts, getFavorites, saveFavorites, KEYS, readJson, writeJson, escapeHtml, petImage, fallbackPetImage, bindPetImageFallbacks, apiRequest, loadPetsFromBackend } from "./api.js";
 import { guardAdmin } from "./auth.js";
 import { showDialog, updateFavoriteCount } from "./ui.js";
 
@@ -64,7 +64,7 @@ export function setupAdmin() {
     bindPetImageFallbacks(list);
     list.querySelectorAll("[data-edit-pet]").forEach(function (button) {
       button.addEventListener("click", function () {
-        var pet = getPets().find(function (item) { return item.id === button.dataset.editPet; });
+        var pet = getPets().find(function (item) { return String(item.id) === String(button.dataset.editPet); });
         if (!pet) return;
         var locationField = form.elements.location;
         var hasLocation = Array.prototype.some.call(locationField.options, function (option) {
@@ -94,7 +94,7 @@ export function setupAdmin() {
     list.querySelectorAll("[data-delete-pet]").forEach(function (button) {
       button.addEventListener("click", async function () {
         var id = button.dataset.deletePet;
-        var pet = getPets().find(function (item) { return item.id === id; });
+        var pet = getPets().find(function (item) { return String(item.id) === String(id); });
         if (!pet) return;
         var confirmed = await showDialog("Delete " + pet.name + " from the pet listings?", {
           title: "Delete pet?",
@@ -102,10 +102,16 @@ export function setupAdmin() {
           cancelText: "Cancel"
         });
         if (!confirmed) return;
-        savePets(getPets().filter(function (item) { return item.id !== id; }));
-        saveFavorites(getFavorites().filter(function (favorite) { return favorite !== id; }));
-        updateFavoriteCount();
-        renderAdminList();
+        try {
+          await apiRequest("/api/pets/" + encodeURIComponent(id), { method: "DELETE" });
+          savePets(getPets().filter(function (item) { return item.id !== id; }));
+          saveFavorites(getFavorites().filter(function (favorite) { return favorite !== id; }));
+          updateFavoriteCount();
+          await loadPetsFromBackend();
+          renderAdminList();
+        } catch (error) {
+          showDialog(error.message, { title: "Could not delete pet", confirmText: "OK", hideCancel: true });
+        }
       });
     });
   }
@@ -320,26 +326,40 @@ export function setupAdmin() {
       message.textContent = "Please complete every pet profile field.";
       return;
     }
-    var pets = getPets();
-    if (data.id) {
-      var existing = pets.find(function (pet) { return pet.id === data.id; });
-      if (!existing) {
-        message.textContent = "This pet profile no longer exists. Refresh and try again.";
-        return;
-      }
-      Object.assign(existing, data, { image: data.image, status: data.status });
-    } else {
-      var id = "pet-" + Date.now().toString(36);
-      pets.unshift({
-        id: id, name: data.name, species: data.species, breed: data.breed, age: data.age,
-        gender: "Not specified", size: "Ask us", image: data.image, personality: data.story.slice(0, 100),
-        story: data.story, health: "Please ask the rescue team", location: data.location, status: data.status
-      });
-    }
+
+    var species = { Dogs: "Dog", Cats: "Cat", Birds: "Bird", Rabbits: "Rabbit", Others: "Other" }[data.species] || "Other";
+    var ageMatch = data.age.match(/-?\d+/);
+    var age = ageMatch ? Number(ageMatch[0]) : null;
+    var status = data.status === "Adopted" ? "adopted" : data.status === "Returned" ? "available" : "available";
+    var petPayload = {
+      name: data.name,
+      species: species,
+      breed: data.breed,
+      age: age,
+      gender: "unknown",
+      size: "medium",
+      description: data.story,
+      health_info: "Please ask the rescue team",
+      vaccination_status: null,
+      image_url: data.image,
+      status: status
+    };
+
     try {
-      savePets(pets);
+      if (data.id) {
+        await apiRequest("/api/pets/" + encodeURIComponent(data.id), {
+          method: "PUT",
+          body: JSON.stringify(petPayload)
+        });
+      } else {
+        await apiRequest("/api/pets", {
+          method: "POST",
+          body: JSON.stringify(petPayload)
+        });
+      }
+      await loadPetsFromBackend();
     } catch (error) {
-      message.textContent = "The pet profile could not be saved. Check your browser storage and try again.";
+      message.textContent = error.message || "The pet profile could not be saved.";
       return;
     }
     resetForm();

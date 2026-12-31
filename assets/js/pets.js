@@ -29,7 +29,7 @@ export async function setupHome() {
   var user = getCurrentUser();
 
   if (addAnimalButton) {
-    var isAdmin = user && user.role === "Admin/Owner";
+    var isAdmin = user && (user.role === "Admin/Owner" || user.role === "shelter_admin");
     addAnimalButton.classList.toggle("hidden", !isAdmin);
 
     if (isAdmin) {
@@ -71,11 +71,11 @@ export async function setupHome() {
 
       renderFeed();
     });
-    renderFeed();
-  });
-}
+  }
 
-await loadPetsFromBackend();
-renderFeed();
-}
+    // Load pets from the backend first
+  await loadPetsFromBackend();
 
+  // Display pets after loading
+  renderFeed();
+}

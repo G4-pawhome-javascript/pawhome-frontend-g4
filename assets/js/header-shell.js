@@ -62,7 +62,7 @@
   var dropdown = document.createElement("div");
   dropdown.className = "nav-account-dropdown";
   dropdown.appendChild(createLink("My account", "profile.html"));
-  if (role === "Admin/Owner") {
+  if (role === "Admin/Owner" || role === "shelter_admin") {
     dropdown.appendChild(createLink("Dashboard", "admin.html"));
     dropdown.appendChild(createLink("Add Animal", "admin.html#pet-form"));
   }

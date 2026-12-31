@@ -1,4 +1,11 @@
-import { getPets, loadPetsFromBackend, getCurrentUser, getFavorites, cardMarkup, bindPetImageFallbacks } from "./api.js";
+import {
+  KEYS,
+  readJson,
+  writeJson,
+  getCurrentUser,
+  apiRequest,
+  apiRole
+} from "./api.js";
 
 export function safeNextPage() {
   var next = new URLSearchParams(window.location.search).get("next") || "";
@@ -61,9 +68,21 @@ export function setupLogin() {
         user_id: data.user.user_id,
         name: data.user.full_name || email,
         email: email,
-        role: data.user.role,
+        role: apiRole(data.user.role),
         token: data.token
       });
+      var users = readJson(KEYS.users, []);
+      if (Array.isArray(users)) {
+        var account = users.find(function (item) { return item.email === email; });
+        if (!account) {
+          users.push({
+            name: data.user.full_name || email,
+            email: email,
+            role: apiRole(data.user.role)
+          });
+          writeJson(KEYS.users, users);
+        }
+      }
 
       window.location.href = safeNextPage();
 
@@ -80,13 +99,12 @@ export function setupRegister() {
   var form = document.getElementById("register-form");
   if (!form) return;
   setupPasswordVisibility(form);
-  form.addEventListener("submit", function (event) {
+  form.addEventListener("submit", async function (event) {
     event.preventDefault();
     var name = form.elements.name.value.trim();
     var email = form.elements.email.value.trim().toLowerCase();
     var password = form.elements.password.value;
     var confirmPassword = form.elements.confirmPassword.value;
-    var role = form.elements.role.value;
     var message = document.getElementById("register-message");
     if (!name || !email || !password || !confirmPassword) {
       message.textContent = "Please fill in every field.";
@@ -96,24 +114,27 @@ export function setupRegister() {
       message.textContent = "Enter a valid email address.";
       return;
     }
-    if (password.length < 6) {
-      message.textContent = "Choose a password with at least 6 characters.";
+    if (password.length < 8) {
+      message.textContent = "Choose a password with at least 8 characters.";
       return;
     }
     if (password !== confirmPassword) {
       message.textContent = "Those passwords don’t match yet.";
       return;
     }
-    var users = readJson(KEYS.users, []);
-    if (users.some(function (item) { return item.email === email; })) {
-      message.textContent = "An account with that email already exists. Try logging in.";
-      return;
+    try {
+      message.textContent = "Creating your account...";
+      await apiRequest("/api/register", {
+        method: "POST",
+        body: JSON.stringify({ full_name: name, email: email, password: password })
+      });
+      message.textContent = "Account created. Please log in.";
+      window.setTimeout(function () {
+        window.location.href = "login.html";
+      }, 500);
+    } catch (error) {
+      message.textContent = error.message;
     }
-    var newUser = { name: name, email: email, password: password, role: role === "Admin/Owner" ? role : "User" };
-    users.push(newUser);
-    writeJson(KEYS.users, users);
-    writeJson(KEYS.session, { name: newUser.name, email: newUser.email, role: newUser.role });
-    window.location.href = newUser.role === "Admin/Owner" ? "admin.html" : "index.html";
   });
 }
 
@@ -126,7 +147,7 @@ export function logout() {
 
 export function guardAdmin() {
   var user = getCurrentUser();
-  if (!user || user.role !== "Admin/Owner") {
+  if (!user || (user.role !== "Admin/Owner" && user.role !== "shelter_admin")) {
     window.location.replace("login.html?next=admin.html");
     return false;
   }

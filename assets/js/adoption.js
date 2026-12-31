@@ -13,6 +13,7 @@ import {
   petImage,
   fallbackPetImage,
   bindPetImageFallbacks,
+  apiRequest,
   cardMarkup
 } from "./api.js";
 
@@ -258,12 +259,13 @@ export function renderDetail() {
 
         renderDetail();
         window.alert(pet.name + " is available for adoption again.");
-      });
+     });
     });
   }
+}
 
   // Profile page
-  export function setupProfile() {
+ export function setupProfile() {
     var user = getCurrentUser();
 
     if (!user) {
@@ -387,6 +389,18 @@ export function renderDetail() {
       if (imagePending) {
         profileMessage.textContent = "Please wait for your profile photo to finish loading.";
         return;
+      }
+
+      if (user.token && user.user_id) {
+        try {
+          await apiRequest("/api/users/" + encodeURIComponent(user.user_id), {
+            method: "PUT",
+            body: JSON.stringify({ full_name: name, phone: user.phone || null })
+          });
+        } catch (error) {
+          profileMessage.textContent = error.message || "Your profile could not be updated.";
+          return;
+        }
       }
 
       var users = readJson(KEYS.users, []);
