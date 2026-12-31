@@ -446,7 +446,17 @@ export function renderDetail() {
         });
       }
       changes.push({ key: KEYS.users, value: users });
-      changes.push({ key: KEYS.session, value: { name: name, email: user.email, role: account.role || "User" } });
+      changes.push({
+        key: KEYS.session,
+        value: {
+          user_id: user.user_id,
+          name: name,
+          email: user.email,
+          role: account.role || "User",
+          token: user.token,
+          phone: user.phone || ""
+        }
+      });
 
       var previousValues = {};
       var writtenKeys = [];

@@ -184,6 +184,7 @@ export function getCurrentUser() {
   var account = users.find(function (item) { return item.email === user.email; });
   if (!account) return user;
   return Object.assign({}, user, {
+    name: typeof user.name === "string" && user.name.trim() ? user.name : account.name,
     nickname: typeof account.nickname === "string" ? account.nickname : "",
     avatar: typeof account.avatar === "string" ? account.avatar : ""
   });

@@ -74,7 +74,11 @@ export function setupLogin() {
       var users = readJson(KEYS.users, []);
       if (Array.isArray(users)) {
         var account = users.find(function (item) { return item.email === email; });
-        if (!account) {
+        if (account) {
+          account.name = data.user.full_name || email;
+          account.role = apiRole(data.user.role);
+          writeJson(KEYS.users, users);
+        } else {
           users.push({
             name: data.user.full_name || email,
             email: email,

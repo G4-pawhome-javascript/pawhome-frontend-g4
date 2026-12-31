@@ -29,7 +29,11 @@
 
   var users = readStoredJson("pawhome-users", []);
   var account = Array.isArray(users) ? users.find(function (item) { return item.email === session.email; }) : null;
-  var name = account && typeof account.name === "string" ? account.name : typeof session.name === "string" ? session.name : "";
+  var name = typeof session.name === "string" && session.name.trim()
+    ? session.name
+    : account && typeof account.name === "string"
+      ? account.name
+      : "";
   var nickname = account && typeof account.nickname === "string" ? account.nickname : "";
   var avatar = account && typeof account.avatar === "string" ? account.avatar : "";
   var role = account && account.role || session.role || "User";
