@@ -34,7 +34,7 @@
     : account && typeof account.name === "string"
       ? account.name
       : "";
-  var nickname = account && typeof account.nickname === "string" ? account.nickname : "";
+  var nickname = "";
   var avatar = account && typeof account.avatar === "string" ? account.avatar : "";
   var role = account && account.role || session.role || "User";
   var accountLabel = nickname || name.split(" ")[0];

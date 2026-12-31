@@ -273,10 +273,7 @@ export function renderDetail() {
       return;
     }
     function profileDisplayName() {
-      return user.nickname || user.name.split(" ")[0];
-    }
-    function profileDisplayName() {
-      return user.nickname || user.name.split(" ")[0];
+      return user.name.split(" ")[0];
     }
     document.getElementById("profile-title").textContent = "Hello, " + profileDisplayName() + ".";
     document.getElementById("profile-email").textContent = user.email;

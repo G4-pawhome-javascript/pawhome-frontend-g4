@@ -76,6 +76,7 @@ export function setupLogin() {
         var account = users.find(function (item) { return item.email === email; });
         if (account) {
           account.name = data.user.full_name || email;
+          account.nickname = "";
           account.role = apiRole(data.user.role);
           writeJson(KEYS.users, users);
         } else {
