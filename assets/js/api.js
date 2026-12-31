@@ -190,6 +190,54 @@ export function getCurrentUser() {
   });
 }
 
+export async function refreshCurrentUserFromBackend() {
+  var session = readJson(KEYS.session, null);
+  if (!session || !session.token || !session.user_id) return session;
+
+  try {
+    var response = await fetch(API_BASE + "/api/users/" + encodeURIComponent(session.user_id), {
+      headers: {
+        "Authorization": "Bearer " + session.token
+      }
+    });
+    var result = await response.json().catch(function () { return {}; });
+    if (!response.ok || !result.data) return session;
+
+    var profile = result.data;
+    var refreshedSession = {
+      user_id: profile.user_id,
+      name: profile.full_name || session.name,
+      email: profile.email || session.email,
+      role: apiRole(profile.role),
+      token: session.token,
+      phone: profile.phone || ""
+    };
+    writeJson(KEYS.session, refreshedSession);
+
+    var users = readJson(KEYS.users, []);
+    if (Array.isArray(users)) {
+      var account = users.find(function (item) { return item.email === refreshedSession.email; });
+      if (account) {
+        account.name = refreshedSession.name;
+        account.nickname = "";
+        account.role = refreshedSession.role;
+      } else {
+        users.push({
+          name: refreshedSession.name,
+          email: refreshedSession.email,
+          role: refreshedSession.role
+        });
+      }
+      writeJson(KEYS.users, users);
+    }
+
+    return refreshedSession;
+  } catch (error) {
+    console.error("Could not refresh the current PawHome user.", error);
+    return session;
+  }
+}
+
 
 export function getFavorites() {
   var favorites = readJson(KEYS.favorites, []);
