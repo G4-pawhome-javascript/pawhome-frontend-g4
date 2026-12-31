@@ -11,6 +11,7 @@ import { renderHeader, renderFooter } from "./ui.js";
 
 initializeData();
 renderFooter();
+renderHeader();
 
 async function bootstrap() {
   await refreshCurrentUserFromBackend();
