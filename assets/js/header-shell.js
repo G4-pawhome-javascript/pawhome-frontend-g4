@@ -68,7 +68,7 @@
   dropdown.appendChild(createLink("My account", "profile.html"));
   if (role === "Admin/Owner" || role === "shelter_admin") {
     dropdown.appendChild(createLink("Dashboard", "admin.html"));
-    dropdown.appendChild(createLink("Add Animal", "admin.html#pet-form"));
+    dropdown.appendChild(createLink("Add Animal", "pet-form.html"));
   }
   var logoutButton = document.createElement("button");
   logoutButton.className = "nav-logout";

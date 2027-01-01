@@ -12,8 +12,12 @@
   <script src="assets/js/header-shell.js"></script>
   <main class="page-main">
     <section class="page-heading"><p class="eyebrow">PAWHOME PARTNER SPACE</p><h1>Pet dashboard.</h1><p class="section-subtitle">Give each pet a profile and keep their home-finding journey up to date.</p></section>
+    <section class="pet-management-heading" aria-labelledby="pet-management-title">
+      <div><p class="eyebrow">PET MANAGEMENT</p><h2 id="pet-management-title">Manage pet listings</h2></div>
+      <a class="button button-dark" href="pet-form.html">Add pet <span aria-hidden="true">＋</span></a>
+    </section>
     <div class="admin-layout">
-      <section class="panel admin-form-panel"><p class="eyebrow">PET PROFILE</p><h2 id="pet-form-title">Add a new friend</h2>
+      <section class="panel admin-form-panel hidden" id="pet-form-panel"><p class="eyebrow">PET PROFILE</p><h2 id="pet-form-title">Add a new friend</h2>
         <form id="pet-form">
           <input type="hidden" name="id">
           <label class="form-field">Name<input name="name" required maxlength="50"></label>

@@ -2,6 +2,95 @@ import { getPets, savePets, saveProducts, getFavorites, saveFavorites, KEYS, rea
 import { guardAdmin } from "./auth.js";
 import { showDialog, updateFavoriteCount } from "./ui.js";
 
+export function setupPetForm() {
+  if (!guardAdmin()) return;
+  var form = document.getElementById("pet-form");
+  if (!form) return;
+  var id = new URLSearchParams(window.location.search).get("id");
+  var pet = id ? getPets().find(function (item) { return String(item.id) === String(id); }) : null;
+  var message = document.getElementById("admin-message");
+  var imageInput = form.elements.imageFile;
+  var imageName = document.getElementById("pet-image-name");
+  var fields = ["id", "name", "species", "breed", "age", "status", "image", "story", "location"];
+
+  imageInput.addEventListener("change", function () {
+    imageName.textContent = imageInput.files.length ? imageInput.files[0].name : "";
+  });
+
+  if (pet) {
+    document.getElementById("pet-form-page-title").textContent = "Edit " + pet.name + ".";
+    document.getElementById("pet-submit").textContent = "Save changes";
+    fields.forEach(function (field) {
+      if (form.elements[field]) form.elements[field].value = pet[field] || "";
+    });
+    form.elements.status.value = pet.status === "Adopted" ? "Adopted" : pet.lastStatus === "Returned" ? "Returned" : "Available";
+    form.elements.image.value = pet.image || "";
+    imageName.textContent = pet.image ? "Current image saved · choose a replacement" : "";
+    if (pet.location) {
+      var locationField = form.elements.location;
+      var hasLocation = Array.prototype.some.call(locationField.options, function (option) {
+        return option.value === pet.location;
+      });
+      if (!hasLocation) {
+        var option = document.createElement("option");
+        option.value = pet.location;
+        option.textContent = pet.location;
+        locationField.appendChild(option);
+      }
+      locationField.value = pet.location;
+    }
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    var data = {};
+    fields.forEach(function (field) { data[field] = String(form.elements[field].value || "").trim(); });
+    var imageFile = form.elements.imageFile.files[0];
+    if (imageFile) {
+      if (imageFile.type.indexOf("image/") !== 0) {
+        message.textContent = "Choose a valid image file.";
+        return;
+      }
+      try {
+        data.image = await readImageFile(imageFile);
+      } catch (error) {
+        message.textContent = "The selected image could not be read.";
+        return;
+      }
+    }
+    if (!data.name || !data.breed || !data.age || !data.image || !data.story || !data.location) {
+      message.textContent = "Please complete every pet profile field.";
+      return;
+    }
+    var species = { Dogs: "Dog", Cats: "Cat", Birds: "Bird", Rabbits: "Rabbit", Others: "Other" }[data.species] || "Other";
+    var ageMatch = data.age.match(/-?\d+/);
+    var payload = {
+      name: data.name,
+      species: species,
+      breed: data.breed,
+      age: ageMatch ? Number(ageMatch[0]) : null,
+      gender: "unknown",
+      size: "medium",
+      description: data.story,
+      health_info: "Please ask the rescue team",
+      vaccination_status: null,
+      image_url: data.image,
+      status: data.status === "Adopted" ? "adopted" : "available"
+    };
+    try {
+      if (id) {
+        await apiRequest("/api/pets/" + encodeURIComponent(id), { method: "PUT", body: JSON.stringify(payload) });
+      } else {
+        await apiRequest("/api/pets", { method: "POST", body: JSON.stringify(payload) });
+      }
+      await loadPetsFromBackend();
+      window.location.href = "admin.html";
+    } catch (error) {
+      message.textContent = error.message || "The pet profile could not be saved.";
+    }
+  });
+}
+
 function readImageFile(file) {
   return new Promise(function (resolve, reject) {
     var reader = new FileReader();
@@ -22,6 +111,8 @@ function readImageFile(file) {
 export function setupAdmin() {
   if (!guardAdmin()) return;
   var form = document.getElementById("pet-form");
+  var formPanel = document.getElementById("pet-form-panel");
+  var openPetForm = document.getElementById("open-pet-form");
   var productForm = document.getElementById("admin-product-form");
   var list = document.getElementById("admin-pet-list");
   var cancel = document.getElementById("pet-cancel");
@@ -33,7 +124,7 @@ export function setupAdmin() {
   var productMessage = document.getElementById("admin-product-message");
   var fields = ["id", "name", "species", "breed", "age", "status", "image", "story", "location"];
 
-  function resetForm() {
+  function resetForm(hide) {
     form.querySelectorAll("[data-existing-location]").forEach(function (option) {
       option.remove();
     });
@@ -44,10 +135,12 @@ export function setupAdmin() {
     document.getElementById("pet-submit").textContent = "Add pet";
     cancel.classList.add("hidden");
     message.textContent = "";
+    if (hide !== false) formPanel.classList.add("hidden");
   }
 
   function openAddAnimalForm() {
-    resetForm();
+    resetForm(false);
+    formPanel.classList.remove("hidden");
     form.scrollIntoView({ behavior: "smooth", block: "start" });
     window.setTimeout(function () {
       if (form.elements.name) form.elements.name.focus();
@@ -64,31 +157,7 @@ export function setupAdmin() {
     bindPetImageFallbacks(list);
     list.querySelectorAll("[data-edit-pet]").forEach(function (button) {
       button.addEventListener("click", function () {
-        var pet = getPets().find(function (item) { return String(item.id) === String(button.dataset.editPet); });
-        if (!pet) return;
-        var locationField = form.elements.location;
-        var hasLocation = Array.prototype.some.call(locationField.options, function (option) {
-          return option.value === pet.location;
-        });
-        if (pet.location && !hasLocation) {
-          var existingLocation = document.createElement("option");
-          existingLocation.value = pet.location;
-          existingLocation.textContent = pet.location;
-          existingLocation.dataset.existingLocation = "true";
-          locationField.appendChild(existingLocation);
-        }
-        fields.forEach(function (field) {
-          form.elements[field].value = pet[field] || "";
-        });
-        imageName.textContent = "Current image saved · choose a replacement";
-        if (pet.image && !/^https?:\/\//i.test(pet.image) && !/^data:image\//i.test(pet.image)) {
-          form.elements.image.value = "https://images.unsplash.com/" + pet.image;
-        }
-        document.getElementById("pet-form-title").textContent = "Edit " + pet.name;
-        document.getElementById("pet-submit").textContent = "Save changes";
-        cancel.classList.remove("hidden");
-        message.textContent = "";
-        form.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.location.href = "pet-form.html?id=" + encodeURIComponent(button.dataset.editPet);
       });
     });
     list.querySelectorAll("[data-delete-pet]").forEach(function (button) {
@@ -170,9 +239,31 @@ export function setupAdmin() {
           var notesMatch = booking.message.match(/(?:^|\n)Notes: ([\s\S]*)$/);
           notes = notesMatch ? notesMatch[1].trim() : "";
         }
-        return '<article class="admin-care-card"><div class="admin-request-heading"><span class="pill">' + escapeHtml(booking.service || "Service reservation") + '</span><div class="admin-record-actions"><time>' + escapeHtml(submittedLabel) + '</time><button class="button button-danger button-small" type="button" data-delete-care-booking>Delete</button></div></div><h3>' + escapeHtml(booking.name) + '</h3><a href="mailto:' + encodeURIComponent(booking.email || "") + '">' + escapeHtml(booking.email) + '</a><div class="admin-care-meta"><div><span>Preferred appointment</span><strong>' + escapeHtml(appointmentLabel) + '</strong></div><div><span>Pet type</span><strong>' + escapeHtml(booking.petType || "Not specified") + '</strong></div></div><p class="admin-care-notes"><strong>Notes:</strong> ' + escapeHtml(notes || "None") + '</p></article>';
+        var status = booking.status === "Approved" ? "Approved" : "Pending";
+        var approvalAction = status === "Approved"
+          ? '<span class="booking-status booking-status-approved">Approved</span>'
+          : '<button class="button button-dark button-small" type="button" data-approve-care-booking>Approve</button>';
+        return '<article class="admin-care-card"><div class="admin-request-heading"><span class="pill">' + escapeHtml(booking.service || "Service reservation") + '</span><div class="admin-record-actions"><time>' + escapeHtml(submittedLabel) + '</time><button class="button button-danger button-small" type="button" data-delete-care-booking>Delete</button></div></div><h3>' + escapeHtml(booking.name) + '</h3><a href="mailto:' + encodeURIComponent(booking.email || "") + '">' + escapeHtml(booking.email) + '</a><div class="admin-care-meta"><div><span>Preferred appointment</span><strong>' + escapeHtml(appointmentLabel) + '</strong></div><div><span>Pet type</span><strong>' + escapeHtml(booking.petType || "Not specified") + '</strong></div></div><p class="admin-care-notes"><strong>Notes:</strong> ' + escapeHtml(notes || "None") + '</p><div class="booking-admin-actions"><span class="booking-status ' + (status === "Approved" ? "booking-status-approved" : "") + '">' + status + '</span>' + approvalAction + '</div></article>';
       }).join("")
       : '<p class="admin-requests-empty">No pet care service requests yet.</p>';
+    root.querySelectorAll("[data-approve-care-booking]").forEach(function (button, index) {
+      button.addEventListener("click", async function () {
+        var confirmed = await showDialog("Approve this service reservation request?", {
+          title: "Approve request?",
+          confirmText: "Approve",
+          cancelText: "Cancel"
+        });
+        if (!confirmed) return;
+        var records = readJson(KEYS.adminRequests, []);
+        records = Array.isArray(records) ? records.map(function (record) {
+          return record.id === bookings[index].id
+            ? Object.assign({}, record, { status: "Approved", approvedAt: new Date().toISOString() })
+            : record;
+        }) : [];
+        writeJson(KEYS.adminRequests, records);
+        renderCareBookings();
+      });
+    });
     root.querySelectorAll("[data-delete-care-booking]").forEach(function (button, index) {
       button.addEventListener("click", function () {
         deleteHistoryRecord(KEYS.adminRequests, bookings[index], "Delete booking request?", "Delete this pet care booking request?", function () {
@@ -257,6 +348,7 @@ export function setupAdmin() {
   }
 
   cancel.addEventListener("click", resetForm);
+  if (openPetForm) openPetForm.addEventListener("click", openAddAnimalForm);
   imageInput.addEventListener("change", function () {
     imageName.textContent = imageInput.files.length ? imageInput.files[0].name : "";
   });
@@ -362,7 +454,7 @@ export function setupAdmin() {
       message.textContent = error.message || "The pet profile could not be saved.";
       return;
     }
-    resetForm();
+    resetForm(false);
     renderAdminList();
     message.textContent = "Pet profile saved.";
   });
@@ -382,6 +474,20 @@ export function setupAdmin() {
   if (window.location.hash === "#pet-form") openAddAnimalForm();
   window.addEventListener("hashchange", function () {
     if (window.location.hash === "#pet-form") openAddAnimalForm();
+    if (window.location.hash.indexOf("#edit-pet-") === 0) {
+      var id = decodeURIComponent(window.location.hash.replace("#edit-pet-", ""));
+      var editButton = Array.prototype.find.call(list.querySelectorAll("[data-edit-pet]"), function (button) {
+        return String(button.dataset.editPet) === String(id);
+      });
+      if (editButton) editButton.click();
+    }
   });
+  if (window.location.hash.indexOf("#edit-pet-") === 0) {
+    var initialId = decodeURIComponent(window.location.hash.replace("#edit-pet-", ""));
+    var initialEditButton = Array.prototype.find.call(list.querySelectorAll("[data-edit-pet]"), function (button) {
+      return String(button.dataset.editPet) === String(initialId);
+    });
+    if (initialEditButton) initialEditButton.click();
+  }
 }
 

@@ -1,5 +1,6 @@
-import { getPets, loadPetsFromBackend, getCurrentUser, getFavorites, cardMarkup, bindPetImageFallbacks } from "./api.js";
+import { getPets, loadPetsFromBackend, getCurrentUser, getFavorites, cardMarkup, bindPetImageFallbacks, savePets, saveFavorites, apiRequest } from "./api.js";
 import { bindFavoriteButtons } from "./favorites.js";
+import { showDialog, updateFavoriteCount } from "./ui.js";
 
 var activeCategory = "All";
 
@@ -14,10 +15,51 @@ export function renderFeed() {
   grid.innerHTML = filtered.map(cardMarkup).join("");
   bindPetImageFallbacks(grid);
   bindFavoriteButtons(grid, renderFeed);
+  bindAdminPetActions(grid);
   var count = document.getElementById("result-count");
   if (count) count.textContent = "Showing " + filtered.length + " of " + pets.length + " friends";
   var empty = document.getElementById("empty-state");
   if (empty) empty.classList.toggle("hidden", filtered.length > 0);
+}
+
+function bindAdminPetActions(grid) {
+  var user = getCurrentUser();
+  var isAdmin = user && (user.role === "Admin/Owner" || user.role === "shelter_admin");
+  if (!isAdmin) return;
+
+  grid.querySelectorAll("[data-admin-edit-pet]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      window.location.href = "pet-form.html?id=" + encodeURIComponent(button.dataset.adminEditPet);
+    });
+  });
+
+  grid.querySelectorAll("[data-admin-delete-pet]").forEach(function (button) {
+    button.addEventListener("click", async function () {
+      var id = button.dataset.adminDeletePet;
+      var pet = getPets().find(function (item) { return String(item.id) === String(id); });
+      if (!pet) return;
+      var confirmed = await showDialog("Delete " + pet.name + " from the pet listings?", {
+        title: "Delete pet?",
+        confirmText: "Delete",
+        cancelText: "Cancel"
+      });
+      if (!confirmed) return;
+      try {
+        await apiRequest("/api/pets/" + encodeURIComponent(id), { method: "DELETE" });
+        savePets(getPets().filter(function (item) { return String(item.id) !== String(id); }));
+        saveFavorites(getFavorites().filter(function (favorite) { return String(favorite) !== String(id); }));
+        updateFavoriteCount();
+        await loadPetsFromBackend();
+        renderFeed();
+      } catch (error) {
+        showDialog(error.message || "The pet could not be deleted.", {
+          title: "Could not delete pet",
+          confirmText: "OK",
+          hideCancel: true
+        });
+      }
+    });
+  });
 }
 
 
@@ -34,7 +76,7 @@ export async function setupHome() {
 
     if (isAdmin) {
       addAnimalButton.addEventListener("click", function () {
-        window.location.href = "admin.html#pet-form";
+        window.location.href = "pet-form.html";
       });
     }
   }

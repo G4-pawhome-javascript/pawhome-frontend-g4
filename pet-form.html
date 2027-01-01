@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pet profile | PawHome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"><script type="module" src="assets/js/app.js"></script>
+</head>
+<body data-page="pet-form">
+  <div id="site-header"></div>
+  <script src="assets/js/header-shell.js"></script>
+  <main class="page-main form-page-main">
+    <section class="page-heading"><p class="eyebrow">PET MANAGEMENT</p><h1 id="pet-form-page-title">Add a pet.</h1><p class="section-subtitle">Create a clear profile for a pet waiting for a loving home.</p></section>
+    <section class="panel standalone-form-panel">
+      <form id="pet-form">
+        <input type="hidden" name="id">
+        <label class="form-field">Name<input name="name" required maxlength="50"></label>
+        <div class="form-columns"><label class="form-field">Category<select name="species" required><option>Dogs</option><option>Cats</option><option>Birds</option><option>Rabbits</option><option>Others</option></select></label><label class="form-field">Breed<input name="breed" required maxlength="60"></label></div>
+        <div class="form-columns"><label class="form-field">Age<input name="age" required maxlength="30" placeholder="2 years"></label><label class="form-field">Status<select name="status"><option>Available</option><option>Adopted</option><option>Returned</option></select></label></div>
+        <input type="hidden" name="image">
+        <label class="form-field">Choose Image<span class="image-upload"><input name="imageFile" type="file" accept="image/*" aria-label="Choose pet image"><span class="image-upload-icon" aria-hidden="true">↑</span><span class="image-upload-copy"><strong>Choose an image</strong><span>Click to browse your device</span></span><span class="image-upload-name" id="pet-image-name" aria-live="polite"></span></span></label>
+        <label class="form-field">Description<textarea name="story" rows="5" required maxlength="1000"></textarea></label>
+        <label class="form-field">Location<select name="location" required><option value="">Complete location</option><optgroup label="Cambodia"><option>Phnom Penh, Cambodia</option><option>Siem Reap, Cambodia</option><option>Battambang, Cambodia</option><option>Kampong Cham, Cambodia</option><option>Kampot, Cambodia</option><option>Kandal, Cambodia</option><option>Sihanoukville, Cambodia</option><option>Takeo, Cambodia</option></optgroup></select></label>
+        <div class="form-actions"><button class="button button-dark" type="submit" id="pet-submit">Add pet</button><a class="button button-outline" href="admin.html">Cancel</a></div>
+        <p id="admin-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>

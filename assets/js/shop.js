@@ -3,6 +3,81 @@ import { showDialog, updateCartCount } from "./ui.js";
 
 var activeProductCategory = "All";
 
+function readImageFile(file) {
+  return new Promise(function (resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      resolve(typeof reader.result === "string" ? reader.result : "");
+    };
+    reader.onerror = function () { reject(reader.error || new Error("Could not read image")); };
+    reader.readAsDataURL(file);
+  });
+}
+
+export function setupProductForm() {
+  var user = getCurrentUser();
+  if (!user || (user.role !== "Admin/Owner" && user.role !== "shelter_admin")) {
+    window.location.replace("login.html?next=shop.html");
+    return;
+  }
+  var form = document.getElementById("product-form-page");
+  if (!form) return;
+  var id = new URLSearchParams(window.location.search).get("id");
+  var product = id ? getProducts().find(function (item) { return String(item.id) === String(id); }) : null;
+  var message = document.getElementById("product-form-message");
+  var imageInput = form.elements.productImage;
+  var imageName = document.getElementById("product-image-name");
+
+  imageInput.addEventListener("change", function () {
+    imageName.textContent = imageInput.files.length ? imageInput.files[0].name : "";
+  });
+  if (product) {
+    document.getElementById("product-form-page-title").textContent = "Edit " + product.name + ".";
+    document.getElementById("product-submit").textContent = "Save changes";
+    form.elements.id.value = product.id;
+    form.elements.productName.value = product.name || "";
+    form.elements.category.value = product.category || "Food";
+    form.elements.price.value = product.price || "";
+    form.elements.description.value = product.description || "";
+    form.elements.existingImage.value = product.image || "";
+    if (product.image) imageName.textContent = "Current image saved · choose a replacement";
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    var name = form.elements.productName.value.trim();
+    var category = form.elements.category.value;
+    var price = Number(form.elements.price.value);
+    var description = form.elements.description.value.trim();
+    var image = form.elements.existingImage.value;
+    var file = imageInput.files[0];
+    if (file) {
+      if (file.type.indexOf("image/") !== 0) {
+        message.textContent = "Choose a valid product image.";
+        return;
+      }
+      try { image = await readImageFile(file); }
+      catch (error) { message.textContent = "The image could not be read."; return; }
+    }
+    if (!name || !category || !description || !Number.isFinite(price) || price <= 0 || !image) {
+      message.textContent = "Please complete every field and choose an image.";
+      return;
+    }
+    var products = getProducts();
+    if (product) {
+      products = products.map(function (item) {
+        return String(item.id) === String(product.id)
+          ? Object.assign({}, item, { name: name, category: category, price: price, description: description, image: image })
+          : item;
+      });
+    } else {
+      products = products.concat([{ id: "product-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8), name: name, category: category, price: price, description: description, image: image }]);
+    }
+    writeJson(KEYS.products, products);
+    window.location.href = "shop.html";
+  });
+}
+
 export function getCart() {
   var cart = readJson(KEYS.cart, []);
   return Array.isArray(cart) ? cart : [];
@@ -23,12 +98,37 @@ export function updateCart(productId, change) {
 export function renderProducts() {
   var grid = document.getElementById("product-grid");
   if (!grid) return;
+  var user = getCurrentUser();
+  var isAdmin = user && (user.role === "Admin/Owner" || user.role === "shelter_admin");
   var products = getProducts().filter(function (product) {
     return activeProductCategory === "All" || product.category === activeProductCategory;
   });
   grid.innerHTML = products.map(function (product) {
-    return '<article class="product-card"><div class="product-photo"><img src="' + escapeHtml(productImage(product)) + '" alt="' + escapeHtml(product.name) + '" loading="lazy"></div><div class="product-body"><span class="product-category">' + escapeHtml(product.category) + '</span><h2>' + escapeHtml(product.name) + '</h2><p>' + escapeHtml(product.description) + '</p><div class="product-buy"><strong>$' + product.price.toFixed(2) + '</strong><button class="button button-dark" type="button" data-add-cart="' + escapeHtml(product.id) + '">Add to cart <span>＋</span></button></div></div></article>';
+    var buyMarkup = isAdmin
+      ? '<div class="product-admin-actions"><button class="button button-outline" type="button" data-edit-product="' + escapeHtml(product.id) + '">Edit</button><button class="button button-danger" type="button" data-delete-product="' + escapeHtml(product.id) + '">Delete</button></div>'
+      : '<button class="button button-dark" type="button" data-add-cart="' + escapeHtml(product.id) + '">Add to cart <span>＋</span></button>';
+    return '<article class="product-card"><div class="product-photo"><img src="' + escapeHtml(productImage(product)) + '" alt="' + escapeHtml(product.name) + '" loading="lazy"></div><div class="product-body"><span class="product-category">' + escapeHtml(product.category) + '</span><h2>' + escapeHtml(product.name) + '</h2><p>' + escapeHtml(product.description) + '</p><div class="product-buy"><strong>$' + product.price.toFixed(2) + '</strong>' + buyMarkup + '</div></div></article>';
   }).join("");
+  grid.querySelectorAll("[data-edit-product]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      window.location.href = "product-form.html?id=" + encodeURIComponent(button.dataset.editProduct);
+    });
+  });
+  grid.querySelectorAll("[data-delete-product]").forEach(function (button) {
+    button.addEventListener("click", async function () {
+      var product = getProducts().find(function (item) { return String(item.id) === String(button.dataset.deleteProduct); });
+      if (!product) return;
+      var confirmed = await showDialog("Delete " + product.name + " from the shop?", {
+        title: "Delete product?",
+        confirmText: "Delete",
+        cancelText: "Cancel"
+      });
+      if (!confirmed) return;
+      var products = getProducts().filter(function (item) { return String(item.id) !== String(button.dataset.deleteProduct); });
+      writeJson(KEYS.products, products);
+      renderProducts();
+    });
+  });
   grid.querySelectorAll("[data-add-cart]").forEach(function (button) {
     button.addEventListener("click", function () {
       updateCart(button.dataset.addCart, 1);
@@ -108,6 +208,24 @@ export function renderOrders() {
 
 
 export function setupShop() {
+  var user = getCurrentUser();
+  var isAdmin = user && (user.role === "Admin/Owner" || user.role === "shelter_admin");
+  var openCartButton = document.getElementById("open-cart");
+  var cartDrawer = document.getElementById("cart-drawer");
+  var cartBackdrop = document.getElementById("cart-backdrop");
+  var shopToolbar = document.querySelector(".shop-toolbar");
+  if (isAdmin) {
+    if (openCartButton) openCartButton.classList.add("hidden");
+    if (cartDrawer) cartDrawer.classList.add("hidden");
+    if (cartBackdrop) cartBackdrop.classList.add("hidden");
+    if (shopToolbar) {
+      var addProduct = document.createElement("a");
+      addProduct.className = "button button-dark";
+      addProduct.href = "product-form.html";
+      addProduct.textContent = "Add product";
+      shopToolbar.appendChild(addProduct);
+    }
+  }
   renderProducts();
   renderCart();
   renderOrders();

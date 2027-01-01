@@ -9,7 +9,7 @@ import {
 
 export function safeNextPage() {
   var next = new URLSearchParams(window.location.search).get("next") || "";
-  return /^(index|adopt|admin|profile|shop|pet-care|favorites|pet-detail)\.html(?:[?#].*)?$/.test(next) ? next : "index.html";
+  return /^(index|adopt|admin|profile|shop|pet-care|favorites|pet-detail|pet-form|product-form)\.html(?:[?#].*)?$/.test(next) ? next : "index.html";
 }
 
 export function setupPasswordVisibility(form) {

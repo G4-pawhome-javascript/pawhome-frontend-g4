@@ -79,6 +79,7 @@ export function renderHeader() {
       if (currentPage === "shop") matchesPage = href === "shop.html";
       if (currentPage === "favorites") matchesPage = href === "favorites.html";
       if (currentPage === "admin") matchesPage = href === "admin.html";
+      if (currentPage === "pet-form") matchesPage = href === "admin.html";
       if (currentPage === "login") matchesPage = href.indexOf("login.html") === 0;
       if (currentPage === "register") matchesPage = href === "register.html";
       if (currentPage === "detail") matchesPage = href === "adopt.html";

@@ -1,4 +1,4 @@
-import { getCurrentUser, KEYS, readJson, writeJson } from "./api.js";
+import { getCurrentUser, KEYS, readJson, writeJson, escapeHtml } from "./api.js";
 import { showDialog } from "./ui.js";
 
 function readRequestImage(file) {
@@ -19,6 +19,68 @@ function readRequestImage(file) {
 }
 
 export function setupRequests() {
+  var currentUser = getCurrentUser();
+  var isAdmin = currentUser && (currentUser.role === "Admin/Owner" || currentUser.role === "shelter_admin");
+  var userFormPanel = document.getElementById("request-user-form");
+  var adminInbox = document.getElementById("request-admin-inbox");
+
+  if (isAdmin) {
+    if (userFormPanel) userFormPanel.classList.add("hidden");
+    if (adminInbox) adminInbox.classList.remove("hidden");
+    document.getElementById("request-page-eyebrow").textContent = "REQUEST INBOX";
+    document.getElementById("request-page-title").textContent = "Customer requests.";
+    document.getElementById("request-page-subtitle").textContent = "Review requests submitted by PawHome users.";
+
+    function renderAdminRequests() {
+      var root = document.getElementById("request-admin-list");
+      var count = document.getElementById("request-admin-count");
+      var requests = readJson(KEYS.adminRequests, []);
+      requests = Array.isArray(requests)
+        ? requests.filter(function (request) { return request.type !== "Service reservation"; })
+        : [];
+      if (count) count.textContent = requests.length + (requests.length === 1 ? " request" : " requests");
+      if (!root) return;
+      root.innerHTML = requests.length
+        ? requests.map(function (request) {
+          var date = new Date(request.createdAt);
+          var dateLabel = isNaN(date.getTime()) ? "" : date.toLocaleString();
+          var phone = String(request.phone || "").trim();
+          var phoneLink = phone.replace(/[^\d+]/g, "");
+          var contactDetails = [];
+          if (phone) contactDetails.push('<span><strong>Phone:</strong> <a href="tel:' + escapeHtml(phoneLink) + '">' + escapeHtml(phone) + '</a></span>');
+          if (request.location) contactDetails.push('<span><strong>Location:</strong> ' + escapeHtml(request.location) + '</span>');
+          var imageMarkup = typeof request.image === "string" && /^data:image\/(jpeg|png|webp);base64,/i.test(request.image)
+            ? '<img class="admin-request-image" src="' + escapeHtml(request.image) + '" alt="Photo attached to this request" loading="lazy">'
+            : "";
+          return '<article class="admin-request-card"><div class="admin-request-heading"><span class="pill">' + escapeHtml(request.type || "General request") + '</span><time>' + escapeHtml(dateLabel) + '</time></div><h3>' + escapeHtml(request.name || "Customer") + '</h3><a href="mailto:' + encodeURIComponent(request.email || "") + '">' + escapeHtml(request.email || "") + '</a>' + (contactDetails.length ? '<div class="admin-request-contact">' + contactDetails.join("") + '</div>' : "") + '<p>' + escapeHtml(request.message || "") + '</p>' + imageMarkup + '<div class="form-actions"><button class="button button-danger button-small" type="button" data-delete-request="' + escapeHtml(request.id || "") + '">Delete request</button></div></article>';
+        }).join("")
+        : '<p class="admin-requests-empty">No customer requests yet. Submitted requests will appear here.</p>';
+      root.querySelectorAll("[data-delete-request]").forEach(function (button) {
+        button.addEventListener("click", async function () {
+          var requestId = button.dataset.deleteRequest;
+          var confirmed = await showDialog("Delete this customer request?", {
+            title: "Delete request?",
+            confirmText: "Delete",
+            cancelText: "Cancel"
+          });
+          if (!confirmed) return;
+          var stored = readJson(KEYS.adminRequests, []);
+          stored = Array.isArray(stored) ? stored.filter(function (request) {
+            return String(request.id || "") !== String(requestId);
+          }) : [];
+          writeJson(KEYS.adminRequests, stored);
+          renderAdminRequests();
+        });
+      });
+    }
+
+    renderAdminRequests();
+    window.addEventListener("storage", function (event) {
+      if (event.key === KEYS.adminRequests) renderAdminRequests();
+    });
+    return;
+  }
+
   var form = document.getElementById("admin-request-form");
   if (!form) return;
   var message = document.getElementById("request-message");
@@ -27,7 +89,6 @@ export function setupRequests() {
   var imageName = document.getElementById("request-image-name");
   var imagePreview = document.getElementById("request-image-preview");
   var previewUrl = "";
-  var currentUser = getCurrentUser();
   if (currentUser) {
     form.elements.name.value = currentUser.name || "";
     form.elements.email.value = currentUser.email || "";
@@ -115,18 +176,22 @@ export function setupRequests() {
       writeJson(KEYS.adminRequests, requests);
     } catch (error) {
       message.textContent = "Your request could not be saved. Please try again.";
+      message.classList.remove("form-message-success");
       return;
     }
-    message.textContent = "";
-    var acknowledged = await showDialog("Your request has been sent to the PawHome admin for review.", {
+    form.elements.message.value = "";
+    form.elements.phone.value = "";
+    form.elements.location.value = "";
+    form.elements.type.selectedIndex = 0;
+    imageInput.value = "";
+    clearImagePreview();
+    message.textContent = "Request sent successfully. The PawHome admin will review it.";
+    message.classList.add("form-message-success");
+    message.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    await showDialog("Your request was sent successfully. The PawHome admin will review it.", {
       title: "Request submitted",
       confirmText: "OK",
-      cancelText: "Cancel"
+      hideCancel: true
     });
-    if (acknowledged) {
-      form.elements.message.value = "";
-      imageInput.value = "";
-      clearImagePreview();
-    }
   });
 }

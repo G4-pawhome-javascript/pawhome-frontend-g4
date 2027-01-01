@@ -11,8 +11,8 @@
   <div id="site-header"></div>
   <script src="assets/js/header-shell.js"></script>
   <main class="page-main request-main">
-    <section class="page-heading"><p class="eyebrow">WE’RE LISTENING</p><h1>What would you like to see?</h1><p class="section-subtitle">Tell the PawHome admin about an animal you’d like us to list, a shop item you’re looking for, or another idea.</p></section>
-    <section class="panel request-panel">
+    <section class="page-heading"><p class="eyebrow" id="request-page-eyebrow">WE’RE LISTENING</p><h1 id="request-page-title">What would you like to see?</h1><p class="section-subtitle" id="request-page-subtitle">Tell the PawHome admin about an animal you’d like us to list, a shop item you’re looking for, or another idea.</p></section>
+    <section class="panel request-panel" id="request-user-form">
       <form id="admin-request-form">
         <label class="form-field">Your name<input name="name" required maxlength="80" autocomplete="name"></label>
         <label class="form-field">Email address<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
@@ -30,6 +30,10 @@
         <p id="request-message" class="form-message" role="status" aria-live="polite"></p>
       </form>
       <p class="request-demo-note">This demo saves requests in this browser. An admin using the same browser can review them in the Pet dashboard.</p>
+    </section>
+    <section class="panel request-admin-inbox hidden" id="request-admin-inbox" aria-labelledby="request-admin-title">
+      <div class="panel-heading"><div><p class="eyebrow">USER SUBMISSIONS</p><h2 id="request-admin-title">Customer request inbox</h2></div><span class="pill" id="request-admin-count">0 requests</span></div>
+      <div class="admin-request-list" id="request-admin-list"></div>
     </section>
   </main>
   <div id="site-footer"></div>
