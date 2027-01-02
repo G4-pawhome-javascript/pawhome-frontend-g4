@@ -8,10 +8,12 @@ import { setupShop, setupProductForm } from "./shop.js";
 import { setupCare } from "./care.js";
 import { setupRequests } from "./requests.js";
 import { renderHeader, renderFooter } from "./ui.js";
+import { initializeLanguage } from "./i18n.js";
 
 initializeData();
 renderFooter();
 renderHeader();
+initializeLanguage();
 
 async function bootstrap() {
   await refreshCurrentUserFromBackend();

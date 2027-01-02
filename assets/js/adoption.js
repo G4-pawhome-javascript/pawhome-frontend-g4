@@ -95,10 +95,14 @@ export function renderDetail() {
     '</div>' +
     '<div class="detail-story"><h2>A little about ' + escapeHtml(pet.name) + '</h2><p>' + escapeHtml(pet.story || pet.description || "") + '</p></div>' +
     '<div class="detail-location">♡ &nbsp; Meet ' + escapeHtml(pet.name) + ' at <strong>' + escapeHtml(pet.location || "a PawHome partner") + '</strong></div>' +
-    '<div id="adoption-panel" class="adoption-panel hidden"></div>' +
+    '<dialog id="adoption-panel" class="adoption-panel hidden" aria-labelledby="adoption-panel-title"></dialog>' +
     '</section>' +
     '</div>';
   bindPetImageFallbacks(root);
+  var adoptionPanel = document.getElementById("adoption-panel");
+  adoptionPanel.addEventListener("click", function (event) {
+    if (event.target.closest && event.target.closest("[data-close-adoption]")) adoptionPanel.close();
+  });
 
   // Favorite button
   document.getElementById("detail-favorite").addEventListener("click", function () {
@@ -131,24 +135,32 @@ export function renderDetail() {
       panel.classList.remove("hidden");
 
       panel.innerHTML =
-        '<h2>Start your story with ' + escapeHtml(pet.name) + '</h2>' +
-        '<p>Tell us a little about the home you can offer.</p>' +
+        '<div class="adoption-panel-heading"><div><h2 id="adoption-panel-title">Start your story with ' + escapeHtml(pet.name) + '</h2>' +
+        '<p>Tell us a little about the home you can offer.</p></div><button class="adoption-panel-close" type="button" data-close-adoption aria-label="Close adoption request">×</button></div>' +
         '<form id="adoption-form">' +
+        '<label class="form-field">Your phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" required placeholder="+855 12 345 678"></label>' +
         '<label class="form-field">Your household<input name="household" maxlength="160" required placeholder="Who will be part of ' + escapeHtml(pet.name) + '’s family?"></label>' +
         '<label class="form-field">Anything else we should know?<textarea name="notes" rows="3" maxlength="600"></textarea></label>' +
-        '<p id="adoption-message" class="form-message" role="alert"></p>' +
+        '<p id="adoption-message" class="form-message" role="status"></p>' +
         '<button class="button button-dark" type="submit">Send adoption request</button>' +
         '</form>';
+      panel.showModal();
 
       document.getElementById("adoption-form").addEventListener("submit", async function (event) {
         event.preventDefault();
 
         var form = document.getElementById("adoption-form");
         var message = document.getElementById("adoption-message");
+        message.classList.remove("form-message-success");
 
+        var phone = form.elements.phone.value.trim();
         var household = form.elements.household.value.trim();
         var notes = form.elements.notes.value.trim();
 
+        if (!phone) {
+          message.textContent = "Please enter your phone number.";
+          return;
+        }
         if (!household) {
           message.textContent = "Please tell us about your household.";
           return;
@@ -164,35 +176,39 @@ export function renderDetail() {
           return;
         }
 
+        var confirmed = await showDialog("Save your adoption request for " + current.name + " on this browser?", {
+          title: "Confirm adoption request",
+          confirmText: "OK",
+          cancelText: "Cancel"
+        });
+        if (!confirmed) return;
+
+        var history = readJson(KEYS.adoptions, []);
+        if (!Array.isArray(history)) history = [];
+        history.push({
+          id: "application-" + Date.now().toString(36),
+          type: "Adoption application",
+          petId: current.id,
+          petName: current.name,
+          userName: user.name || "",
+          userEmail: user.email || "",
+          phone: phone,
+          household: household,
+          notes: notes,
+          createdAt: new Date().toISOString(),
+          status: "Pending review"
+        });
         try {
-          message.textContent = "Sending your adoption request...";
-
-          var response = await fetch("http://localhost:3000/api/applications", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + user.token
-            },
-            body: JSON.stringify({
-              pet_id: pet.id,
-              message: "Household: " + household + "\nAdditional notes: " + notes
-            })
-          });
-
-          var result = await response.json();
-
-          if (!response.ok) {
-            message.textContent = result.message || "Could not submit your request.";
-            return;
-          }
-
-          message.textContent = "Your adoption request was submitted successfully!";
-          form.reset();
-
+          writeJson(KEYS.adoptions, history);
         } catch (error) {
-          console.error("Adoption request error:", error);
-          message.textContent = "Cannot connect to the server. Please try again.";
+          console.error("Could not save adoption activity to the Pet dashboard.", error);
+          message.textContent = "Your request could not be saved to this browser. Please try again.";
+          return;
         }
+
+        message.classList.add("form-message-success");
+        message.textContent = "Your request was saved on this browser and added to the Pet dashboard. It was not sent to a server.";
+        form.reset();
       });
     });
   }
@@ -206,13 +222,14 @@ export function renderDetail() {
       panel.classList.remove("hidden");
 
       panel.innerHTML =
-        '<h2>Update ' + escapeHtml(pet.name) + '’s adoption record</h2>' +
-        '<p>We understand that plans can change. Please share a reason so the rescue team has context.</p>' +
+        '<div class="adoption-panel-heading"><div><h2 id="adoption-panel-title">Update ' + escapeHtml(pet.name) + '’s adoption record</h2>' +
+        '<p>We understand that plans can change. Please share a reason so the rescue team has context.</p></div><button class="adoption-panel-close" type="button" data-close-adoption aria-label="Close return form">×</button></div>' +
         '<form id="return-form">' +
         '<label class="form-field">Reason for return<textarea name="reason" rows="4" maxlength="800" required></textarea></label>' +
         '<p id="return-message" class="form-message" role="alert"></p>' +
         '<button class="button button-dark" type="submit">Submit return</button>' +
         '</form>';
+      panel.showModal();
 
       document.getElementById("return-form").addEventListener("submit", function (event) {
         event.preventDefault();
@@ -246,17 +263,33 @@ export function renderDetail() {
         var history = readJson(KEYS.adoptions, []);
 
         var record = history.slice().reverse().find(function (item) {
-          return item.petId === pet.id &&
+          return String(item.petId) === String(pet.id) &&
             item.userEmail === user.email &&
+            item.type !== "Adoption application" &&
             !item.returnedAt;
         });
 
+        var returnedAt = new Date().toISOString();
+
         if (record) {
-          record.returnedAt = new Date().toISOString();
+          record.returnedAt = returnedAt;
           record.returnReason = reason;
-          writeJson(KEYS.adoptions, history);
+        } else {
+          history.push({
+            id: "return-" + Date.now() + "-" + String(current.id),
+            type: "Adoption return",
+            petId: current.id,
+            petName: current.name,
+            userName: user.name || "",
+            userEmail: user.email || "",
+            createdAt: returnedAt,
+            returnedAt: returnedAt,
+            returnReason: reason,
+            status: "Returned"
+          });
         }
 
+        writeJson(KEYS.adoptions, history);
         renderDetail();
         window.alert(pet.name + " is available for adoption again.");
      });
@@ -281,6 +314,7 @@ export function renderDetail() {
     var imageInput = document.getElementById("profile-details-form").elements.avatar;
     var imagePreview = document.getElementById("profile-image-preview");
     var imageName = document.getElementById("profile-image-name");
+    var imageChangeButton = document.getElementById("profile-image-change");
     var selectedAvatar = user.avatar || "";
     var imageReadVersion = 0;
     var imagePending = false;
@@ -323,6 +357,7 @@ export function renderDetail() {
       imageInput.value = "";
       selectedAvatar = user.avatar || "";
       imageName.textContent = selectedAvatar ? "Current photo" : "Optional";
+      imageChangeButton.textContent = selectedAvatar ? "Change" : "Choose photo";
       profileMessage.textContent = "";
       renderImagePreview(selectedAvatar);
       renderProfileAvatar(selectedAvatar);
@@ -336,6 +371,9 @@ export function renderDetail() {
     });
     document.getElementById("profile-edit-cancel").addEventListener("click", function () {
       profileEditDialog.close();
+    });
+    imageChangeButton.addEventListener("click", function () {
+      imageInput.click();
     });
     profileEditDialog.addEventListener("click", function (event) {
       if (event.target === profileEditDialog) profileEditDialog.close();
@@ -363,6 +401,7 @@ export function renderDetail() {
         imagePending = false;
         selectedAvatar = image;
         imageName.textContent = file.name;
+        imageChangeButton.textContent = "Change";
         profileMessage.textContent = "";
         renderImagePreview(selectedAvatar);
         renderProfileAvatar(selectedAvatar);

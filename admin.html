@@ -12,28 +12,36 @@
   <script src="assets/js/header-shell.js"></script>
   <main class="page-main">
     <section class="page-heading"><p class="eyebrow">PAWHOME PARTNER SPACE</p><h1>Pet dashboard.</h1><p class="section-subtitle">Give each pet a profile and keep their home-finding journey up to date.</p></section>
-    <section class="pet-management-heading" aria-labelledby="pet-management-title">
-      <div><p class="eyebrow">PET MANAGEMENT</p><h2 id="pet-management-title">Manage pet listings</h2></div>
-      <a class="button button-dark" href="pet-form.html">Add pet <span aria-hidden="true">＋</span></a>
+    <section class="admin-overview" aria-labelledby="admin-overview-title">
+      <div class="admin-overview-heading"><div><p class="eyebrow">PAWHOME ACTIVITY</p><h2 id="admin-overview-title">Dashboard overview</h2></div></div>
+      <div class="admin-overview-grid">
+        <article class="admin-overview-card">
+          <span class="pill" id="admin-overview-order-count">0 orders</span>
+          <h3>Customer orders</h3>
+          <p>Review purchases, customer details, and order totals.</p>
+          <div class="admin-overview-footer"><span class="admin-overview-category">SHOP ACTIVITY</span><button class="admin-overview-view" type="button" data-open-category="admin-orders-panel">View <span aria-hidden="true">→</span></button></div>
+        </article>
+        <article class="admin-overview-card">
+          <span class="pill" id="admin-overview-care-count">0 requests</span>
+          <h3>Service bookings</h3>
+          <p>Review appointment details and approve booking requests.</p>
+          <div class="admin-overview-footer"><span class="admin-overview-category">PET CARE</span><button class="admin-overview-view" type="button" data-open-category="admin-care-panel">View <span aria-hidden="true">→</span></button></div>
+        </article>
+        <article class="admin-overview-card">
+          <span class="pill" id="admin-overview-request-count">0 requests</span>
+          <h3>Customer requests</h3>
+          <p>Read messages, contact details, and attached photos.</p>
+          <div class="admin-overview-footer"><span class="admin-overview-category">COMMUNITY</span><button class="admin-overview-view" type="button" data-open-category="admin-requests-panel">View <span aria-hidden="true">→</span></button></div>
+        </article>
+        <article class="admin-overview-card">
+          <span class="pill" id="admin-overview-adoption-count">0 records</span>
+          <h3>Adoptions &amp; returns</h3>
+          <p>Review adopter details and adoption or return history.</p>
+          <div class="admin-overview-footer"><span class="admin-overview-category">ADOPTION ACTIVITY</span><button class="admin-overview-view" type="button" data-open-category="admin-adoptions-panel">View <span aria-hidden="true">→</span></button></div>
+        </article>
+      </div>
     </section>
-    <div class="admin-layout">
-      <section class="panel admin-form-panel hidden" id="pet-form-panel"><p class="eyebrow">PET PROFILE</p><h2 id="pet-form-title">Add a new friend</h2>
-        <form id="pet-form">
-          <input type="hidden" name="id">
-          <label class="form-field">Name<input name="name" required maxlength="50"></label>
-          <div class="form-columns"><label class="form-field">Category<select name="species" required><option>Dogs</option><option>Cats</option><option>Birds</option><option>Rabbits</option><option>Others</option></select></label><label class="form-field">Breed<input name="breed" required maxlength="60"></label></div>
-          <div class="form-columns"><label class="form-field">Age<input name="age" required maxlength="30" placeholder="2 years"></label><label class="form-field">Status<select name="status"><option>Available</option><option>Adopted</option><option>Returned</option></select></label></div>
-          <input type="hidden" name="image">
-          <label class="form-field">Choose Image<span class="image-upload"><input name="imageFile" type="file" accept="image/*" aria-label="Choose pet image"><span class="image-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg></span><span class="image-upload-copy"><strong>Choose an image</strong><span>Click to browse your device</span></span><span class="image-upload-name" id="pet-image-name" aria-live="polite"></span></span></label>
-          <label class="form-field">Description<textarea name="story" rows="4" required maxlength="1000"></textarea></label>
-          <label class="form-field">Location<select name="location" required><option value="">Complete location</option><optgroup label="Cambodia"><option>Phnom Penh, Cambodia</option><option>Siem Reap, Cambodia</option><option>Battambang, Cambodia</option><option>Banteay Meanchey, Cambodia</option><option>Kampong Cham, Cambodia</option><option>Kampong Chhnang, Cambodia</option><option>Kampong Speu, Cambodia</option><option>Kampong Thom, Cambodia</option><option>Kampot, Cambodia</option><option>Kandal, Cambodia</option><option>Kep, Cambodia</option><option>Koh Kong, Cambodia</option><option>Kratie, Cambodia</option><option>Mondulkiri, Cambodia</option><option>Oddar Meanchey, Cambodia</option><option>Pailin, Cambodia</option><option>Preah Sihanouk (Sihanoukville), Cambodia</option><option>Preah Vihear, Cambodia</option><option>Prey Veng, Cambodia</option><option>Pursat, Cambodia</option><option>Ratanakiri, Cambodia</option><option>Stung Treng, Cambodia</option><option>Svay Rieng, Cambodia</option><option>Takeo, Cambodia</option><option>Tboung Khmum, Cambodia</option></optgroup></select></label>
-          <div class="form-actions"><button class="button button-dark" type="submit" id="pet-submit">Add pet</button><button class="button button-outline hidden" type="button" id="pet-cancel">Cancel edit</button></div>
-          <p id="admin-message" class="form-message" role="status"></p>
-        </form>
-      </section>
-      <section class="admin-list-panel"><div class="panel-heading"><div><p class="eyebrow">THE PAWHOME FAMILY</p><h2>Pet listings</h2></div><span id="admin-pet-count" class="pill"></span></div><div id="admin-pet-list" class="admin-pet-list"></div></section>
-    </div>
-    <section class="panel admin-products-panel" aria-labelledby="admin-products-title">
+    <section class="panel admin-products-panel hidden" aria-labelledby="admin-products-title">
       <div class="panel-heading"><div><p class="eyebrow">SHOP INVENTORY</p><h2 id="admin-products-title">Add a store item</h2><p class="admin-section-intro">Add a product to make it available in the PawHome shop.</p></div></div>
       <form id="admin-product-form" class="admin-product-form">
         <div class="form-columns"><label class="form-field">Product name<input name="productName" required maxlength="60"></label><label class="form-field">Category<select name="category" required><option>Food</option><option>Toys</option><option>Grooming</option><option>Beds</option><option>Accessories</option></select></label></div>
@@ -43,23 +51,42 @@
         <p id="admin-product-message" class="form-message" role="status"></p>
       </form>
     </section>
-    <section class="panel admin-orders-panel" aria-labelledby="admin-orders-title">
-      <div class="panel-heading"><div><p class="eyebrow">SHOP ACTIVITY</p><h2 id="admin-orders-title">Customer orders</h2></div><span id="admin-order-count" class="pill">0 orders</span></div>
-      <div id="admin-order-list" class="admin-order-list"></div>
-    </section>
-    <section class="panel admin-care-panel" aria-labelledby="admin-care-title">
-      <div class="panel-heading"><div><p class="eyebrow">PET CARE</p><h2 id="admin-care-title">Service booking requests</h2><p class="admin-section-intro">Review the requested service, pet, and preferred appointment time.</p></div><span id="admin-care-count" class="pill">0 requests</span></div>
-      <div id="admin-care-list" class="admin-care-list"></div>
-    </section>
-    <section class="panel admin-requests-panel" aria-labelledby="admin-requests-title">
-      <div class="panel-heading"><div><p class="eyebrow">FROM THE PAWHOME COMMUNITY</p><h2 id="admin-requests-title">Customer requests</h2></div><span id="admin-request-count" class="pill">0 requests</span></div>
-      <div id="admin-request-list" class="admin-request-list"></div>
-    </section>
-    <section class="panel admin-adoptions-panel" aria-labelledby="admin-adoptions-title">
-      <div class="panel-heading"><div><p class="eyebrow">ADOPTION ACTIVITY</p><h2 id="admin-adoptions-title">Adoptions &amp; returns</h2></div><span id="admin-adoption-count" class="pill">0 records</span></div>
-      <div id="admin-adoption-list" class="admin-adoption-list"></div>
-    </section>
   </main>
+  <dialog class="admin-category-dialog" id="admin-category-dialog" aria-labelledby="admin-category-dialog-title">
+    <div class="admin-category-dialog-panel">
+      <div class="admin-activity-dialog-header">
+        <h2 id="admin-category-dialog-title">Activity</h2>
+        <button class="admin-activity-dialog-close" id="admin-category-dialog-close" type="button" aria-label="Close activity">×</button>
+      </div>
+      <div class="admin-category-dialog-content">
+        <section class="panel admin-orders-panel admin-category-section hidden" id="admin-orders-panel" aria-labelledby="admin-orders-title">
+          <div class="panel-heading"><div><p class="eyebrow">SHOP ACTIVITY</p><h2 id="admin-orders-title">Customer orders</h2></div><span id="admin-order-count" class="pill">0 orders</span></div>
+          <div id="admin-order-list" class="admin-order-list"></div>
+        </section>
+        <section class="panel admin-care-panel admin-category-section hidden" id="admin-care-panel" aria-labelledby="admin-care-title">
+          <div class="panel-heading"><div><p class="eyebrow">PET CARE</p><h2 id="admin-care-title">Service booking requests</h2><p class="admin-section-intro">Review the requested service, pet, and preferred appointment time.</p></div><span id="admin-care-count" class="pill">0 requests</span></div>
+          <div id="admin-care-list" class="admin-care-list"></div>
+        </section>
+        <section class="panel admin-requests-panel admin-category-section hidden" id="admin-requests-panel" aria-labelledby="admin-requests-title">
+          <div class="panel-heading"><div><p class="eyebrow">FROM THE PAWHOME COMMUNITY</p><h2 id="admin-requests-title">Customer requests</h2></div><span id="admin-request-count" class="pill">0 requests</span></div>
+          <div id="admin-request-list" class="admin-request-list"></div>
+        </section>
+        <section class="panel admin-adoptions-panel admin-category-section hidden" id="admin-adoptions-panel" aria-labelledby="admin-adoptions-title">
+          <div class="panel-heading"><div><p class="eyebrow">ADOPTION ACTIVITY</p><h2 id="admin-adoptions-title">Adoptions &amp; returns</h2></div><span id="admin-adoption-count" class="pill">0 records</span></div>
+          <div id="admin-adoption-list" class="admin-adoption-list"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="admin-activity-dialog" id="admin-activity-dialog" aria-labelledby="admin-activity-dialog-title">
+    <div class="admin-activity-dialog-panel">
+      <div class="admin-activity-dialog-header">
+        <h2 id="admin-activity-dialog-title">Activity details</h2>
+        <button class="admin-activity-dialog-close" id="admin-activity-dialog-close" type="button" aria-label="Close details">×</button>
+      </div>
+      <div class="admin-activity-dialog-content" id="admin-activity-dialog-content"></div>
+    </div>
+  </dialog>
   <div id="site-footer"></div>
 </body>
 </html>

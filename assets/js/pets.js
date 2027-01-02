@@ -4,6 +4,13 @@ import { showDialog, updateFavoriteCount } from "./ui.js";
 
 var activeCategory = "All";
 
+function removePetLocally(id) {
+  savePets(getPets().filter(function (item) { return String(item.id) !== String(id); }));
+  saveFavorites(getFavorites().filter(function (favorite) { return String(favorite) !== String(id); }));
+  updateFavoriteCount();
+  renderFeed();
+}
+
 export function renderFeed() {
   var grid = document.getElementById("pet-grid");
   if (!grid) return;
@@ -46,9 +53,34 @@ function bindAdminPetActions(grid) {
       if (!confirmed) return;
       try {
         await apiRequest("/api/pets/" + encodeURIComponent(id), { method: "DELETE" });
-        savePets(getPets().filter(function (item) { return String(item.id) !== String(id); }));
-        saveFavorites(getFavorites().filter(function (favorite) { return String(favorite) !== String(id); }));
-        updateFavoriteCount();
+      } catch (error) {
+        if (error instanceof TypeError) {
+          try {
+            removePetLocally(id);
+          } catch (saveError) {
+            showDialog(saveError.message || "The pet could not be deleted.", {
+              title: "Could not delete pet",
+              confirmText: "OK",
+              hideCancel: true
+            });
+            return;
+          }
+          showDialog("The pet was removed in this browser because the server is unavailable. It may still appear on other devices.", {
+            title: "Pet removed locally",
+            confirmText: "OK",
+            hideCancel: true
+          });
+          return;
+        }
+        showDialog(error.message || "The pet could not be deleted.", {
+          title: "Could not delete pet",
+          confirmText: "OK",
+          hideCancel: true
+        });
+        return;
+      }
+      try {
+        removePetLocally(id);
         await loadPetsFromBackend();
         renderFeed();
       } catch (error) {

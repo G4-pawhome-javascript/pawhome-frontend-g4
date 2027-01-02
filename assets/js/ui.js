@@ -6,40 +6,39 @@ export function showDialog(message, options) {
   var existing = document.getElementById("pawhome-dialog");
   if (existing) existing.remove();
 
-  var backdrop = document.createElement("div");
+  var backdrop = document.createElement("dialog");
   backdrop.id = "pawhome-dialog";
   backdrop.className = "pawhome-dialog-backdrop";
-  backdrop.setAttribute("role", "presentation");
-  backdrop.innerHTML = '<section class="pawhome-dialog" role="dialog" aria-modal="true" aria-labelledby="pawhome-dialog-title"><p class="eyebrow">PAWHOME</p><h2 id="pawhome-dialog-title">' + escapeHtml(settings.title || "Please confirm") + '</h2><p class="pawhome-dialog-message"></p><div class="pawhome-dialog-actions"><button type="button" class="button button-outline" data-dialog-cancel>Cancel</button><button type="button" class="button button-dark" data-dialog-ok>OK</button></div></section>';
+  backdrop.setAttribute("aria-labelledby", "pawhome-dialog-title");
+  backdrop.innerHTML = '<section class="pawhome-dialog"><p class="eyebrow">PAWHOME</p><h2 id="pawhome-dialog-title">' + escapeHtml(settings.title || "Please confirm") + '</h2><p class="pawhome-dialog-message"></p><div class="pawhome-dialog-actions"><button type="button" class="button button-outline" data-dialog-cancel>Cancel</button><button type="button" class="button button-dark" data-dialog-ok>OK</button></div></section>';
   backdrop.querySelector(".pawhome-dialog-message").textContent = message;
   document.body.appendChild(backdrop);
+  backdrop.showModal();
 
   var cancelButton = backdrop.querySelector("[data-dialog-cancel]");
   var okButton = backdrop.querySelector("[data-dialog-ok]");
   okButton.textContent = settings.confirmText || "OK";
   cancelButton.textContent = settings.cancelText || "Cancel";
   cancelButton.hidden = settings.hideCancel === true;
-  document.body.style.overflow = "hidden";
-
   return new Promise(function (resolve) {
     var settled = false;
     function close(result) {
       if (settled) return;
       settled = true;
+      if (backdrop.open) backdrop.close();
       backdrop.remove();
-      document.body.style.removeProperty("overflow");
-      document.removeEventListener("keydown", handleKey);
       resolve(result);
     }
-    function handleKey(event) {
-      if (event.key === "Escape") close(false);
+    function handleCancel(event) {
+      event.preventDefault();
+      close(false);
     }
     cancelButton.addEventListener("click", function () { close(false); });
     okButton.addEventListener("click", function () { close(true); });
     backdrop.addEventListener("click", function (event) {
       if (event.target === backdrop) close(false);
     });
-    document.addEventListener("keydown", handleKey);
+    backdrop.addEventListener("cancel", handleCancel);
     window.requestAnimationFrame(function () {
       okButton.focus();
     });
@@ -162,6 +161,6 @@ export function updateCartCount() {
 export function renderFooter() {
   var host = document.getElementById("site-footer");
   if (!host) return;
-  host.innerHTML = '<footer class="site-footer"><div class="footer-inner"><div class="footer-brand-block"><a class="footer-brand" href="index.html">♡ PawHome</a><p>Every Paw Deserves a Loving Home.</p><p class="footer-contact">Project demo contact: <a href="mailto:hello@pawhome.demo">hello@pawhome.demo</a></p></div><div class="footer-links"><a href="adopt.html">Adopt a Pet</a><a href="shop.html">Pet Shop</a><a href="pet-care.html">Pet Care</a><a href="index.html#about">About Us</a></div><div class="footer-social"><strong>Find us online</strong><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram <span>(PawHome account coming soon)</span></a><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook <span>(PawHome account coming soon)</span></a></div></div><div class="footer-bottom">© PawHome · Student project demo · Made for the love we give our pets.</div></footer>';
+  host.innerHTML = '<footer class="site-footer"><div class="footer-inner"><div class="footer-brand-block"><a class="footer-brand" href="index.html"><img class="footer-brand-mark" src="assets/images/pawhome-logo-mark.png" alt=""> PawHome</a><p>Every Paw Deserves a Loving Home.</p><p class="footer-contact">Project demo contact: <a href="mailto:hello@pawhome.demo">hello@pawhome.demo</a></p></div><div class="footer-links"><a href="adopt.html">Adopt a Pet</a><a href="shop.html">Pet Shop</a><a href="pet-care.html">Pet Care</a><a href="index.html#about">About Us</a></div><div class="footer-social"><strong>Find us online</strong><a href="https://www.facebook.com/share/19acY1wcs8/" target="_blank" rel="noopener noreferrer">Facebook <span>(PawHome page)</span></a></div></div><div class="footer-bottom">© PawHome · Student project demo · Made for the love we give our pets.</div></footer>';
 }
 

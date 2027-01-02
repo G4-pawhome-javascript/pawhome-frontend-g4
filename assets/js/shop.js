@@ -27,9 +27,42 @@ export function setupProductForm() {
   var message = document.getElementById("product-form-message");
   var imageInput = form.elements.productImage;
   var imageName = document.getElementById("product-image-name");
+  var imagePreview = document.getElementById("product-image-preview");
+  var imageChangeButton = document.getElementById("product-image-change");
+  var previewUrl = "";
 
+  function renderProductImagePreview(source) {
+    imagePreview.innerHTML = "";
+    if (source) {
+      var image = document.createElement("img");
+      image.src = source;
+      image.alt = "Product image preview";
+      imagePreview.appendChild(image);
+      return;
+    }
+    imagePreview.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>';
+  }
+
+  imageChangeButton.addEventListener("click", function () {
+    imageInput.click();
+  });
   imageInput.addEventListener("change", function () {
-    imageName.textContent = imageInput.files.length ? imageInput.files[0].name : "";
+    var file = imageInput.files[0];
+    if (!file) return;
+    if (file.type.indexOf("image/") !== 0) {
+      imageInput.value = "";
+      message.textContent = "Choose a valid product image.";
+      return;
+    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    renderProductImagePreview(previewUrl);
+    imageName.textContent = file.name;
+    imageChangeButton.textContent = "Change";
+    message.textContent = "";
+  });
+  window.addEventListener("pagehide", function () {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
   });
   if (product) {
     document.getElementById("product-form-page-title").textContent = "Edit " + product.name + ".";
@@ -40,8 +73,10 @@ export function setupProductForm() {
     form.elements.price.value = product.price || "";
     form.elements.description.value = product.description || "";
     form.elements.existingImage.value = product.image || "";
-    if (product.image) imageName.textContent = "Current image saved · choose a replacement";
+    if (product.image) imageName.textContent = "Current image saved";
   }
+  renderProductImagePreview(product && product.image ? productImage(product) : "");
+  imageChangeButton.textContent = product && product.image ? "Change" : "Choose image";
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault();

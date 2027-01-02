@@ -113,7 +113,7 @@ export function initializeData() {
 
 export function getPets() {
   var pets = readJson(KEYS.pets, SEED_PETS);
-  return Array.isArray(pets) ? pets : SEED_PETS;
+  return Array.isArray(pets) && pets.length > 0 ? pets : SEED_PETS;
 }
 
 
@@ -126,7 +126,7 @@ export async function loadPetsFromBackend() {
       throw new Error(result.message || "Could not load pets.");
     }
 
-    var pets = result.data.map(function (pet) {
+    var pets = Array.isArray(result.data) ? result.data.map(function (pet) {
       var speciesMap = {
         Dog: "Dogs",
         Cat: "Cats",
@@ -140,7 +140,7 @@ export async function loadPetsFromBackend() {
         species: speciesMap[pet.species] || "Others",
         breed: pet.breed || "",
         age: pet.age,
-        gender: pet.gender || "",
+        gender: pet.gender ? String(pet.gender).charAt(0).toUpperCase() + String(pet.gender).slice(1).toLowerCase() : "",
         size: pet.size || "",
         image: pet.image_url || "",
         status: pet.status === "adopted" ? "Adopted" : "Available",
@@ -150,7 +150,15 @@ export async function loadPetsFromBackend() {
         health_info: pet.health_info || "",
         vaccination_status: pet.vaccination_status || ""
       };
-    });
+    }) : [];
+
+    if (pets.length === 0) {
+      var seededPets = SEED_PETS.map(function (pet) {
+        return Object.assign({ status: "Available" }, pet);
+      });
+      savePets(seededPets);
+      return seededPets;
+    }
 
     savePets(pets);
     return pets;
@@ -262,7 +270,7 @@ export function escapeHtml(value) {
 }
 
 
-export function fallbackPetImage(pet, width) {
+export function fallbackPetImage(pet, width, fit) {
   var fallbackImages = {
     Dogs: ["photo-1552053831-71594a27632d", "photo-1543466835-00a7907e9de1"],
     Cats: ["photo-1514888286974-6c03e2ca1dba", "photo-1573865526739-10659fec78a5", "photo-1518791841217-8f162f1e1131"],
@@ -273,16 +281,16 @@ export function fallbackPetImage(pet, width) {
   var sources = fallbackImages[pet.species] || fallbackImages.Others;
   var image = String(pet.image || "");
   var fallback = sources.find(function (source) { return image.indexOf(source) === -1; }) || "photo-1450778869180-41d0601e046e";
-  return "https://images.unsplash.com/" + fallback + "?auto=format&fit=crop&w=" + (width || 760) + "&q=82";
+  return "https://images.unsplash.com/" + fallback + "?auto=format&fit=" + (fit || "crop") + "&w=" + (width || 760) + "&q=82";
 }
 
 
-export function petImage(pet, width) {
+export function petImage(pet, width, fit) {
   var image = String(pet.image || "");
-  if (!image) return fallbackPetImage(pet, width);
+  if (!image) return fallbackPetImage(pet, width, fit);
   if (/^data:image\//i.test(image)) return image;
   if (/^https?:\/\//i.test(image)) return image;
-  return "https://images.unsplash.com/" + image + "?auto=format&fit=crop&w=" + (width || 760) + "&q=82";
+  return "https://images.unsplash.com/" + image + "?auto=format&fit=" + (fit || "crop") + "&w=" + (width || 760) + "&q=82";
 }
 
 
